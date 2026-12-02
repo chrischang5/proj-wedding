@@ -1,0 +1,51 @@
+# proj-wedding
+
+- `frontend/`: Next.js, React, TypeScript, Tailwind (npm)
+- `backend/`: Django (uv)
+
+## Setup
+
+Requires Node and [uv](https://docs.astral.sh/uv/).
+
+```
+cd backend
+uv sync
+uv run manage.py migrate
+uv run manage.py createsuperuser
+
+cd ../frontend
+npm install
+```
+
+Copy `frontend/.env.example` to `frontend/.env.local`.
+
+## Run
+
+Use two terminals:
+
+```
+cd backend
+uv run manage.py runserver
+```
+
+```
+cd frontend
+npm run dev
+```
+
+- Site: http://localhost:3000
+- Django admin: http://127.0.0.1:8000/admin/
+
+## Check
+
+```
+cd backend
+uv run manage.py test
+uv run ruff check
+```
+
+```
+cd frontend
+npm run lint
+npm run build
+```
