@@ -13,9 +13,13 @@ class Invitation(models.Model):
 
 
 class Guest(models.Model):
+    class RSVPStatus(models.TextChoices):
+        ATTENDING = "ATTENDING"
+        DECLINED = "DECLINED"
+        NO_ANSWER = "NO_ANSWER"
+
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50, blank=True)
-    RSVPStatus = models.TextChoices("RSVPStatus", "ATTENDING DECLINED NO_ANSWER")
     rsvp_status = models.CharField(
         choices=RSVPStatus, max_length=15, default=RSVPStatus.NO_ANSWER
     )
@@ -25,6 +29,9 @@ class Guest(models.Model):
     invitation = models.ForeignKey(
         to=Invitation, on_delete=models.CASCADE, related_name="guests"
     )
+
+    class Meta:
+        ordering = ["id"]
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}".strip()
