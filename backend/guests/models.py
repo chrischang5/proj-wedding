@@ -1,12 +1,29 @@
+import secrets
+
 from django.db import models
 
-# Create your models here.
+# No I, O, 0 or 1: they are easy to misread on paper.
+INVITE_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def generate_invite_code():
+    return "".join(secrets.choice(INVITE_CODE_ALPHABET) for _ in range(8))
 
 
 class Invitation(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField(blank=True)
-    invite_code = models.CharField(max_length=50, unique=True)
+    invite_code = models.CharField(
+        max_length=50, unique=True, default=generate_invite_code
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(invite_code=""),
+                name="invitation_invite_code_not_empty",
+            )
+        ]
 
     def __str__(self):
         return f"{self.name} {self.email}".strip()
