@@ -5,7 +5,15 @@
 
 ## Setup
 
-Requires Node and [uv](https://docs.astral.sh/uv/).
+Requires Node, [uv](https://docs.astral.sh/uv/) and [PostgreSQL](https://www.postgresql.org/download/).
+
+Create the database:
+
+```
+createdb -U postgres proj_wedding
+```
+
+Copy `backend/.env.example` to `backend/.env` and set `DB_PASSWORD`. Then:
 
 ```
 cd backend
