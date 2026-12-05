@@ -2,6 +2,17 @@ from django.db import models
 
 
 # Create your models here.
+
+
+class Invitation(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(max_length=100)
+    invite_code = models.CharField(max_length=50, unique=True)
+
+    def __str__(self):
+        return f"{self.name} {self.email}".strip()
+
+
 class Guest(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50, blank=True)
@@ -11,6 +22,10 @@ class Guest(models.Model):
     )
     responded_at = models.DateTimeField(null=True, blank=True)
     dietary_notes = models.TextField(blank=True)
+
+    invitation = models.ForeignKey(
+        to=Invitation, on_delete=models.CASCADE, related_name="guests"
+    )
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}".strip()
