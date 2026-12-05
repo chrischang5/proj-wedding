@@ -27,7 +27,7 @@ class Guest(models.Model):
     dietary_notes = models.TextField(blank=True)
 
     invitation = models.ForeignKey(
-        to=Invitation, on_delete=models.CASCADE, related_name="guests"
+        to=Invitation, on_delete=models.PROTECT, related_name="guests"
     )
 
     class Meta:
