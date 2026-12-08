@@ -1,0 +1,100 @@
+name: Auto-merge
+
+# Merges a pull request into main once Claude's review of its latest commit
+# finds no issues. Only pull requests with the "automerge" label are merged,
+# so you choose which ones.
+#
+# The review and the label can come in either order, so this runs on both:
+# - The review finishes: merge if the label is already on the pull request.
+# - The label is added: merge if the review has already passed.
+#
+# workflow_run only fires for workflow files on main, so this does nothing
+# until this file is merged.
+
+on:
+  workflow_run:
+    workflows: ["Claude Code Review"]
+    types: [completed]
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+  checks: read
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+
+jobs:
+  automerge:
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'automerge')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge if Claude's review passed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          LABEL: automerge
+          REVIEW_CHECK: claude-review
+          REVIEWER: claude[bot]
+        run: |
+          set -euo pipefail
+
+          if [ -z "$PR_NUMBER" ]; then
+            echo "This run has no pull request attached. Nothing to merge."
+            exit 0
+          fi
+
+          # Read the pull request as it is now, not as it was when the event fired.
+          info=$(gh pr view "$PR_NUMBER" --json state,isDraft,baseRefName,headRefOid,labels \
+            --jq "[.state, .isDraft, .baseRefName, .headRefOid, any(.labels[]; .name == \"$LABEL\")] | map(tostring) | @tsv")
+          read -r state draft base sha labelled <<<"$info"
+
+          if [ "$state" != "OPEN" ] || [ "$draft" = "true" ]; then
+            echo "#$PR_NUMBER is not an open, ready pull request. Not merging."
+            exit 0
+          fi
+          if [ "$labelled" != "true" ]; then
+            echo "#$PR_NUMBER does not have the \"$LABEL\" label. Not merging."
+            exit 0
+          fi
+          if [ "$base" != "$DEFAULT_BRANCH" ]; then
+            echo "#$PR_NUMBER targets $base, not $DEFAULT_BRANCH. Not merging."
+            exit 0
+          fi
+
+          # 1. Claude's review of the latest commit finished successfully.
+          review=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$REVIEW_CHECK" \
+            --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion, .started_at] | map(tostring) | @tsv')
+          read -r status conclusion started <<<"$review"
+          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
+            echo "The review of $sha has not passed yet (status: $status, conclusion: $conclusion). Not merging."
+            exit 0
+          fi
+
+          # 2. The review left no inline comments on that commit.
+          findings=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"$REVIEWER\" and .original_commit_id == \"$sha\") | .id" | wc -l)
+          if [ "$findings" -ne 0 ]; then
+            echo "The review left $findings comment(s) on $sha. Not merging."
+            exit 0
+          fi
+
+          # 3. The review posted its "No issues found" summary. If the review
+          #    plugin ever changes that wording, nothing merges until this is updated.
+          all_clear=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
+            --jq ".[] | select(.user.login == \"$REVIEWER\" and .created_at >= \"$started\" and (.body | contains(\"No issues found\"))) | .id" | wc -l)
+          if [ "$all_clear" -eq 0 ]; then
+            echo "The review of $sha did not post \"No issues found\". Not merging."
+            exit 0
+          fi
+
+          echo "The review of $sha passed. Merging #$PR_NUMBER."
+          # --match-head-commit refuses the merge if a commit was pushed after the review.
+          gh pr merge "$PR_NUMBER" --squash --match-head-commit "$sha"
