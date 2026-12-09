@@ -29,12 +29,13 @@ class Invitation(models.Model):
         return f"{self.name} {self.email}".strip()
 
 
-class Guest(models.Model):
-    class RSVPStatus(models.TextChoices):
-        ATTENDING = "ATTENDING"
-        DECLINED = "DECLINED"
-        NO_ANSWER = "NO_ANSWER"
+class RSVPStatus(models.TextChoices):
+    ATTENDING = "ATTENDING"
+    DECLINED = "DECLINED"
+    NO_ANSWER = "NO_ANSWER"
 
+
+class Guest(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50, blank=True)
     rsvp_status = models.CharField(
@@ -49,6 +50,12 @@ class Guest(models.Model):
 
     class Meta:
         ordering = ["id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(rsvp_status__in=RSVPStatus.values),
+                name="guest_rsvp_status_valid",
+            )
+        ]
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}".strip()
