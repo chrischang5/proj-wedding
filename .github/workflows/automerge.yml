@@ -1,19 +1,21 @@
 name: Auto-merge
 
 # Merges a pull request into main once Claude's review of its latest commit
-# finds no issues. Only pull requests with the "automerge" label are merged,
-# so you choose which ones.
+# finds no issues and the backend tests pass on that commit. Only pull
+# requests with the "automerge" label are merged, so you choose which ones.
 #
-# The review and the label can come in either order, so this runs on both:
-# - The review finishes: merge if the label is already on the pull request.
-# - The label is added: merge if the review has already passed.
+# The review, the tests and the label can come in any order, so this runs on
+# all three:
+# - The review or the tests finish: merge if the other has also passed and
+#   the label is already on the pull request.
+# - The label is added: merge if both have already passed.
 #
 # workflow_run only fires for workflow files on main, so this does nothing
 # until this file is merged.
 
 on:
   workflow_run:
-    workflows: ["Claude Code Review"]
+    workflows: ["Claude Code Review", "Backend tests"]
     types: [completed]
   pull_request:
     types: [labeled]
@@ -34,7 +36,7 @@ jobs:
       (github.event_name == 'pull_request' && github.event.label.name == 'automerge')
     runs-on: ubuntu-latest
     steps:
-      - name: Merge if Claude's review passed
+      - name: Merge if Claude's review and the backend tests passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -43,6 +45,7 @@ jobs:
           LABEL: automerge
           REVIEW_CHECK: claude-review
           REVIEWER: claude[bot]
+          TEST_CHECK: test
         run: |
           set -euo pipefail
 
@@ -95,6 +98,17 @@ jobs:
             exit 0
           fi
 
-          echo "The review of $sha passed. Merging #$PR_NUMBER."
+          # 4. The backend tests passed on that commit. backend-tests.yml has no
+          #    paths filter, so every pull request gets this check; a filter
+          #    would leave frontend-only pull requests waiting here forever.
+          tests=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$TEST_CHECK" \
+            --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion] | map(tostring) | @tsv')
+          read -r test_status test_conclusion <<<"$tests"
+          if [ "$test_status" != "completed" ] || [ "$test_conclusion" != "success" ]; then
+            echo "The backend tests on $sha have not passed yet (status: $test_status, conclusion: $test_conclusion). Not merging."
+            exit 0
+          fi
+
+          echo "The review and the backend tests of $sha passed. Merging #$PR_NUMBER."
           # --match-head-commit refuses the merge if a commit was pushed after the review.
           gh pr merge "$PR_NUMBER" --squash --match-head-commit "$sha"
