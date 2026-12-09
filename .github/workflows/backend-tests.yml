@@ -57,4 +57,8 @@ jobs:
       # --locked fails if uv.lock is out of date with pyproject.toml.
       - run: uv sync --locked
 
+      # The test database is built from the migrations, so a model change
+      # committed without its migration would still pass the tests.
+      - run: uv run python manage.py makemigrations --check --dry-run
+
       - run: uv run python manage.py test
