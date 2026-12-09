@@ -12,6 +12,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Without this, a hung test (say, waiting on a database lock) runs for
+    # GitHub's 6-hour default on private-repo minutes.
+    timeout-minutes: 10
 
     services:
       postgres:
