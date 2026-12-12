@@ -68,6 +68,7 @@ export function InvitationForm({
   const [pending, startTransition] = useTransition();
 
   function setAnswer(id: number, changes: Partial<RsvpForm["guests"][number]>) {
+    if (pending) return;
     setForm((current) => ({
       ...current,
       guests: current.guests.map((g) => (g.id === id ? { ...g, ...changes } : g)),
@@ -192,6 +193,7 @@ export function InvitationForm({
             autoComplete="email"
             value={form.email}
             onChange={(event) => {
+              if (pending) return;
               setForm({ ...form, email: event.target.value });
               setErrors({ ...errors, email: undefined });
             }}
