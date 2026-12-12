@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from ninja import Field, ModelSchema, Router, Schema
 from pydantic import AfterValidator
 
-from .models import Invitation
+from .models import Guest, Invitation
 
 router = Router()
 
@@ -25,6 +25,18 @@ class InvitationIn(Schema):
     email: Annotated[str, AfterValidator(check_email)] = Field(
         max_length=254  # The column's max_length.
     )
+
+
+class GuestOut(ModelSchema):
+    class Meta:
+        model = Guest
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "rsvp_status",
+            "dietary_notes",
+        ]
 
 
 class InvitationOut(ModelSchema):
