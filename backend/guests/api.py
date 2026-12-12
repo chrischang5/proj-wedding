@@ -1,12 +1,13 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from ninja import Field, ModelSchema, Router, Schema
 from pydantic import AfterValidator
 
-from .models import Invitation
+from .models import Guest, Invitation, RSVPStatus
 
 router = Router()
 
@@ -27,7 +28,27 @@ class InvitationIn(Schema):
     )
 
 
+class GuestIn(Schema):
+    # NO_ANSWER means the guest hasn't replied, so a reply can't set it.
+    rsvp_status: Literal[RSVPStatus.ATTENDING, RSVPStatus.DECLINED]
+    dietary_notes: str = Field(max_length=500)  # The frontend's limit too.
+
+
+class GuestOut(ModelSchema):
+    class Meta:
+        model = Guest
+        fields = [
+            "id",
+            "first_name",
+            "last_name",
+            "rsvp_status",
+            "dietary_notes",
+        ]
+
+
 class InvitationOut(ModelSchema):
+    guests: list[GuestOut]
+
     class Meta:
         model = Invitation
         fields = ["name", "email"]
@@ -46,3 +67,14 @@ def update_invitation(request, invite_code: str, payload: InvitationIn):
         setattr(invitation, attr, value)
     invitation.save(update_fields=list(data))
     return invitation
+
+
+@router.put("/invitation/{invite_code}/guest/{guest_id}", response=GuestOut)
+def update_guest(request, invite_code: str, guest_id: int, payload: GuestIn):
+    guest = get_object_or_404(Guest, id=guest_id, invitation__invite_code=invite_code)
+    data = payload.dict()
+    for attr, value in data.items():
+        setattr(guest, attr, value)
+    guest.responded_at = timezone.now()
+    guest.save(update_fields=[*data, "responded_at"])
+    return guest
