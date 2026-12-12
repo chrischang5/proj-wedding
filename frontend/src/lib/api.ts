@@ -43,6 +43,7 @@ async function request<T>(
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
+    await response.body?.cancel();
     throw new ApiError(
       response.status,
       `${method} ${path} failed with status ${response.status}`,
