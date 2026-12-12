@@ -83,7 +83,8 @@ export function validateRsvp(
       continue;
     }
 
-    const notes = answer.dietary_notes.trim();
+    const notes =
+      answer.rsvp_status === "ATTENDING" ? answer.dietary_notes.trim() : "";
     if (notes.length > DIETARY_NOTES_MAX) {
       errors.guests[guest.id] =
         `Please keep dietary needs under ${DIETARY_NOTES_MAX} characters.`;
@@ -93,8 +94,7 @@ export function validateRsvp(
     rsvp.guests.push({
       id: guest.id,
       rsvp_status: answer.rsvp_status,
-      // Dietary needs only matter for guests who are coming.
-      dietary_notes: answer.rsvp_status === "ATTENDING" ? notes : "",
+      dietary_notes: notes,
     });
   }
 
