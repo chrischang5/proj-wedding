@@ -2,7 +2,9 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
+    # edited covers a stacked pull request being moved onto main. The job below
+    # ignores other edits, such as a new title or description.
+    types: [opened, synchronize, ready_for_review, reopened, edited]
     # Optional: Only run on specific file changes
     # paths:
     #   - "src/**/*.ts"
@@ -13,8 +15,10 @@ on:
 jobs:
   claude-review:
     # Only review PRs that target main. In a stack, each PR above the bottom gets
-    # reviewed once GitHub moves it onto main after the PR below it merges.
-    if: github.event.pull_request.base.ref == github.event.repository.default_branch
+    # reviewed when its base is changed to main after the PR below it merges.
+    if: >-
+      github.event.pull_request.base.ref == github.event.repository.default_branch &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
 
     runs-on: ubuntu-latest
     permissions:
