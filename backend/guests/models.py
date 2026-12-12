@@ -20,8 +20,12 @@ class Invitation(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=~models.Q(invite_code=""),
-                name="invitation_invite_code_not_empty",
+                condition=models.Q(invite_code__regex=rf"^[{INVITE_CODE_ALPHABET}]+$"),
+                name="invitation_invite_code_valid",
+                violation_error_message=(
+                    f"Invite codes can only use these characters: "
+                    f"{INVITE_CODE_ALPHABET}"
+                ),
             )
         ]
 

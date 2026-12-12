@@ -1,6 +1,8 @@
 from datetime import timedelta
 from unittest import mock
 
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.test import TestCase
@@ -16,6 +18,15 @@ class InvitationTests(TestCase):
 
         self.assertEqual(len(smith.invite_code), 8)
         self.assertNotEqual(smith.invite_code, jones.invite_code)
+
+    def test_invite_code_must_use_the_alphabet(self):
+        for code in ["", "abcd2345", "SMITH-27", "ABCD0123"]:
+            with self.subTest(code=code):
+                invitation = Invitation(name="Smith", invite_code=code)
+                with self.assertRaises(ValidationError):
+                    invitation.full_clean()
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    invitation.save()
 
     def test_cannot_delete_invitation_with_guests(self):
         invitation = Invitation.objects.create(name="Smith")
