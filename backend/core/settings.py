@@ -15,7 +15,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Real environment variables take precedence over backend/.env.
@@ -28,13 +27,12 @@ load_dotenv(BASE_DIR / ".env")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DJANGO_DEBUG", "false").lower() == "true"
 
-# Development uses a throwaway key. Production must set its own.
 if DEBUG:
     SECRET_KEY = "django-insecure-development-only-key-do-not-use-in-production"
 else:
     SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
-# Comma-separated. With DEBUG on, Django already allows localhost.
+# With DEBUG on, Django already allows localhost.
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 

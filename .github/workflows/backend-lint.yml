@@ -30,8 +30,7 @@ jobs:
         with:
           enable-cache: true
 
-      # Installs only the dev group (Ruff) at the version pinned in uv.lock,
-      # so CI runs the same Ruff as local. --locked fails if uv.lock is stale.
+      # Uses the Ruff version pinned in uv.lock, so CI runs the same Ruff as local.
       - name: Ruff check
         run: uv run --locked --only-group dev ruff check --output-format=github
 

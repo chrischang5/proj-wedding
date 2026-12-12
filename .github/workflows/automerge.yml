@@ -1,14 +1,7 @@
 name: Auto-merge
 
-# Merges a pull request into main once Claude's review of its latest commit
-# finds no issues and the backend tests pass on that commit. Only pull
-# requests with the "automerge" label are merged, so you choose which ones.
-#
 # The review, the tests and the label can come in any order, so this runs on
-# all three:
-# - The review or the tests finish: merge if the other has also passed and
-#   the label is already on the pull request.
-# - The label is added: merge if both have already passed.
+# all three.
 #
 # In a GitHub stack, only the bottom pull request targets main, so it is the
 # only one merged. GitHub then moves the next one onto main.
@@ -75,7 +68,6 @@ jobs:
             exit 0
           fi
 
-          # 1. Claude's review of the latest commit finished successfully.
           review=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$REVIEW_CHECK" \
             --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion, .started_at] | map(tostring) | @tsv')
           read -r status conclusion started <<<"$review"
@@ -84,7 +76,6 @@ jobs:
             exit 0
           fi
 
-          # 2. The review left no inline comments on that commit.
           findings=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/comments" \
             --jq ".[] | select(.user.login == \"$REVIEWER\" and .original_commit_id == \"$sha\") | .id" | wc -l)
           if [ "$findings" -ne 0 ]; then
@@ -92,8 +83,8 @@ jobs:
             exit 0
           fi
 
-          # 3. The review posted its "No issues found" summary. If the review
-          #    plugin ever changes that wording, nothing merges until this is updated.
+          # If the review plugin ever changes its "No issues found" wording,
+          # nothing merges until this is updated.
           all_clear=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
             --jq ".[] | select(.user.login == \"$REVIEWER\" and .created_at >= \"$started\" and (.body | contains(\"No issues found\"))) | .id" | wc -l)
           if [ "$all_clear" -eq 0 ]; then
@@ -101,9 +92,9 @@ jobs:
             exit 0
           fi
 
-          # 4. The backend tests passed on that commit. backend-tests.yml has no
-          #    paths filter, so every pull request gets this check; a filter
-          #    would leave frontend-only pull requests waiting here forever.
+          # backend-tests.yml has no paths filter, so every pull request gets
+          # this check; a filter would leave frontend-only pull requests
+          # waiting here forever.
           tests=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$TEST_CHECK" \
             --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion] | map(tostring) | @tsv')
           read -r test_status test_conclusion <<<"$tests"
