@@ -10,6 +10,9 @@ name: Auto-merge
 #   the label is already on the pull request.
 # - The label is added: merge if both have already passed.
 #
+# In a GitHub stack, only the bottom pull request targets main, so it is the
+# only one merged. GitHub then moves the next one onto main.
+#
 # workflow_run only fires for workflow files on main, so this does nothing
 # until this file is merged.
 
@@ -110,5 +113,33 @@ jobs:
           fi
 
           echo "The review and the backend tests of $sha passed. Merging #$PR_NUMBER."
-          # --match-head-commit refuses the merge if a commit was pushed after the review.
-          gh pr merge "$PR_NUMBER" --squash --match-head-commit "$sha"
+          # GitHub refuses to merge a pull request in a stack through its usual
+          # merge API, which gh pr merge uses, so this uses the asynchronous
+          # merge API, which merges any pull request. Merging a stacked pull
+          # request also merges the open ones below it, but this one targets
+          # main (checked above), so it is the bottom of its stack.
+          # sha refuses the merge if a commit was pushed after the review.
+          response=$(gh api --method PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
+            -f merge_method=squash -f sha="$sha")
+          uuid=$(jq -r '.details.uuid // empty' <<<"$response")
+
+          # The merge runs in the background. Wait for its result, so a merge
+          # that fails also fails this run instead of passing silently.
+          for _ in $(seq 60); do
+            status=$(jq -r .status <<<"$response")
+            message=$(jq -r .details.message <<<"$response")
+            case "$status" in
+              merged | enqueued)
+                echo "#$PR_NUMBER: $status. $message"
+                exit 0
+                ;;
+              failed)
+                echo "::error::Merging #$PR_NUMBER failed: $message"
+                exit 1
+                ;;
+            esac
+            sleep 5
+            response=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async/$uuid")
+          done
+          echo "::error::Merging #$PR_NUMBER was still $status after 5 minutes."
+          exit 1
