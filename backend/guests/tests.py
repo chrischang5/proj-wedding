@@ -42,6 +42,7 @@ class InvitationApiTests(TestCase):
             {
                 "name": "The Smiths",
                 "email": "smiths@example.com",
+                "guests": [],
             },
         )
 

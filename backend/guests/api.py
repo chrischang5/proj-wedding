@@ -40,6 +40,8 @@ class GuestOut(ModelSchema):
 
 
 class InvitationOut(ModelSchema):
+    guests: list[GuestOut]
+
     class Meta:
         model = Invitation
         fields = ["name", "email"]
