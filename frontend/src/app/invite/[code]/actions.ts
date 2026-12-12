@@ -44,27 +44,23 @@ export async function submitRsvp(
       return { status: "invalid", errors: result.errors };
     }
 
-    // PUT is idempotent, so if one of these fails, sending the form again
-    // is safe.
     const { email, guests } = result.rsvp;
-    const [emailAccepted] = await Promise.all([
-      updateInvitation(code, { email }).then(
-        () => true,
-        (error: unknown) => {
-          // The backend checks emails more strictly than the form does
-          // (Django's validator), so its 422 is a field error, not a failure.
-          if (error instanceof ApiError && error.status === 422) return false;
-          throw error;
-        },
-      ),
-      ...guests.map(({ id, rsvp_status, dietary_notes }) =>
-        updateGuest(code, id, { rsvp_status, dietary_notes }),
-      ),
-    ]);
-
+    const emailAccepted = await updateInvitation(code, { email }).then(
+      () => true,
+      (error: unknown) => {
+        if (error instanceof ApiError && error.status === 422) return false;
+        throw error;
+      },
+    );
     if (!emailAccepted) {
       return { status: "invalid", errors: { email: EMAIL_INVALID, guests: {} } };
     }
+
+    await Promise.all(
+      guests.map(({ id, rsvp_status, dietary_notes }) =>
+        updateGuest(code, id, { rsvp_status, dietary_notes }),
+      ),
+    );
     return { status: "saved", rsvp: result.rsvp };
   } catch {
     return { status: "failed" };
