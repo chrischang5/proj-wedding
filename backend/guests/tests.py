@@ -18,3 +18,31 @@ class InvitationTests(TestCase):
 
         with self.assertRaises(ProtectedError):
             invitation.delete()
+
+
+class InvitationApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.invitation = Invitation.objects.create(
+            name="The Smiths", email="smiths@example.com"
+        )
+
+    def url(self, invite_code):
+        return f"/api/invitation/{invite_code}"
+
+    def test_get_invitation(self):
+        response = self.client.get(self.url(self.invitation.invite_code))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            {
+                "name": "The Smiths",
+                "email": "smiths@example.com",
+            },
+        )
+
+    def test_get_invitation_unknown_code_returns_404(self):
+        response = self.client.get(self.url("NOTACODE"))
+
+        self.assertEqual(response.status_code, 404)
