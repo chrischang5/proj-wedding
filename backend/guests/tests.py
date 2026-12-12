@@ -1,4 +1,7 @@
+from unittest import mock
+
 from django.db.models import ProtectedError
+from django.shortcuts import get_object_or_404
 from django.test import TestCase
 
 from .models import Guest, Invitation
@@ -46,3 +49,96 @@ class InvitationApiTests(TestCase):
         response = self.client.get(self.url("NOTACODE"))
 
         self.assertEqual(response.status_code, 404)
+
+    def test_update_invitation_changes_email(self):
+        response = self.client.put(
+            self.url(self.invitation.invite_code),
+            {"email": "new@example.com"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["email"], "new@example.com")
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.email, "new@example.com")
+
+    def test_update_invitation_ignores_fields_outside_schema(self):
+        original_code = self.invitation.invite_code
+
+        response = self.client.put(
+            self.url(original_code),
+            {"email": "new@example.com", "invite_code": "HIJACKED", "name": "X"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.invite_code, original_code)
+        self.assertEqual(self.invitation.name, "The Smiths")
+
+    def test_update_invitation_unknown_code_returns_404(self):
+        response = self.client.put(
+            self.url("NOTACODE"),
+            {"email": "new@example.com"},
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_update_invitation_invalid_or_blank_email_returns_422(self):
+        for email in ("not-an-email", ""):
+            with self.subTest(email=email):
+                response = self.client.put(
+                    self.url(self.invitation.invite_code),
+                    {"email": email},
+                    content_type="application/json",
+                )
+
+                self.assertEqual(response.status_code, 422)
+                self.invitation.refresh_from_db()
+                self.assertEqual(self.invitation.email, "smiths@example.com")
+
+    def test_update_invitation_missing_or_null_email_returns_422(self):
+        for payload in ({}, {"email": None}):
+            with self.subTest(payload=payload):
+                response = self.client.put(
+                    self.url(self.invitation.invite_code),
+                    payload,
+                    content_type="application/json",
+                )
+
+                self.assertEqual(response.status_code, 422)
+                self.invitation.refresh_from_db()
+                self.assertEqual(self.invitation.email, "smiths@example.com")
+
+    def test_update_invitation_email_longer_than_column_returns_422(self):
+        response = self.client.put(
+            self.url(self.invitation.invite_code),
+            {"email": "a" * 250 + "@x.io"},  # 255 characters
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.email, "smiths@example.com")
+
+    def test_update_invitation_keeps_a_concurrent_admin_edit(self):
+        def load_then_admin_edits(*args, **kwargs):
+            invitation = get_object_or_404(*args, **kwargs)
+            # The admin renames the invitation after the view has loaded it.
+            Invitation.objects.filter(pk=invitation.pk).update(name="The Smith Family")
+            return invitation
+
+        with mock.patch(
+            "guests.api.get_object_or_404", side_effect=load_then_admin_edits
+        ):
+            response = self.client.put(
+                self.url(self.invitation.invite_code),
+                {"email": "new@example.com"},
+                content_type="application/json",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.name, "The Smith Family")
+        self.assertEqual(self.invitation.email, "new@example.com")
