@@ -1,9 +1,30 @@
+from typing import Annotated
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.shortcuts import get_object_or_404
-from ninja import ModelSchema, Router
+from ninja import Field, ModelSchema, Router, Schema
+from pydantic import AfterValidator
 
 from .models import Invitation
 
 router = Router()
+
+
+def check_email(value: str) -> str:
+    # The same check EmailField uses in the admin. Pydantic turns a
+    # ValueError into a 422, but not Django's ValidationError.
+    try:
+        validate_email(value)
+    except ValidationError as error:
+        raise ValueError(error.messages[0]) from error
+    return value
+
+
+class InvitationIn(Schema):
+    email: Annotated[str, AfterValidator(check_email)] = Field(
+        max_length=254  # The column's max_length.
+    )
 
 
 class InvitationOut(ModelSchema):
