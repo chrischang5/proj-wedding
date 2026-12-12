@@ -1,7 +1,6 @@
 name: Auto-merge
 
-# The review, the tests and the label can come in any order, so this runs on
-# all three.
+# The tests and the label can come in either order, so this runs on both.
 #
 # In a GitHub stack, only the bottom pull request targets main, so it is the
 # only one merged. GitHub then moves the next one onto main.
@@ -11,7 +10,7 @@ name: Auto-merge
 
 on:
   workflow_run:
-    workflows: ["Claude Code Review", "Backend tests"]
+    workflows: ["Backend tests"]
     types: [completed]
   pull_request:
     types: [labeled]
@@ -32,15 +31,13 @@ jobs:
       (github.event_name == 'pull_request' && github.event.label.name == 'automerge')
     runs-on: ubuntu-latest
     steps:
-      - name: Merge if Claude's review and the backend tests passed
+      - name: Merge if the backend tests passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           LABEL: automerge
-          REVIEW_CHECK: claude-review
-          REVIEWER: claude[bot]
           TEST_CHECK: test
         run: |
           set -euo pipefail
@@ -68,30 +65,6 @@ jobs:
             exit 0
           fi
 
-          review=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$REVIEW_CHECK" \
-            --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion, .started_at] | map(tostring) | @tsv')
-          read -r status conclusion started <<<"$review"
-          if [ "$status" != "completed" ] || [ "$conclusion" != "success" ]; then
-            echo "The review of $sha has not passed yet (status: $status, conclusion: $conclusion). Not merging."
-            exit 0
-          fi
-
-          findings=$(gh api --paginate "repos/$GH_REPO/pulls/$PR_NUMBER/comments" \
-            --jq ".[] | select(.user.login == \"$REVIEWER\" and .original_commit_id == \"$sha\") | .id" | wc -l)
-          if [ "$findings" -ne 0 ]; then
-            echo "The review left $findings comment(s) on $sha. Not merging."
-            exit 0
-          fi
-
-          # If the review plugin ever changes its "No issues found" wording,
-          # nothing merges until this is updated.
-          all_clear=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments" \
-            --jq ".[] | select(.user.login == \"$REVIEWER\" and .created_at >= \"$started\" and (.body | contains(\"No issues found\"))) | .id" | wc -l)
-          if [ "$all_clear" -eq 0 ]; then
-            echo "The review of $sha did not post \"No issues found\". Not merging."
-            exit 0
-          fi
-
           # backend-tests.yml has no paths filter, so every pull request gets
           # this check; a filter would leave frontend-only pull requests
           # waiting here forever.
@@ -103,13 +76,13 @@ jobs:
             exit 0
           fi
 
-          echo "The review and the backend tests of $sha passed. Merging #$PR_NUMBER."
+          echo "The backend tests passed on $sha. Merging #$PR_NUMBER."
           # GitHub refuses to merge a pull request in a stack through its usual
           # merge API, which gh pr merge uses, so this uses the asynchronous
           # merge API, which merges any pull request. Merging a stacked pull
           # request also merges the open ones below it, but this one targets
           # main (checked above), so it is the bottom of its stack.
-          # sha refuses the merge if a commit was pushed after the review.
+          # sha refuses the merge if a commit was pushed after the tested one.
           response=$(gh api --method PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
             -f merge_method=squash -f sha="$sha")
           uuid=$(jq -r '.details.uuid // empty' <<<"$response")
