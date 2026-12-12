@@ -36,3 +36,13 @@ class InvitationOut(ModelSchema):
 @router.get("/invitation/{invite_code}", response=InvitationOut)
 def invitation(request, invite_code: str):
     return get_object_or_404(Invitation, invite_code=invite_code)
+
+
+@router.put("/invitation/{invite_code}", response=InvitationOut)
+def update_invitation(request, invite_code: str, payload: InvitationIn):
+    invitation = get_object_or_404(Invitation, invite_code=invite_code)
+    data = payload.dict()
+    for attr, value in data.items():
+        setattr(invitation, attr, value)
+    invitation.save(update_fields=list(data))
+    return invitation
