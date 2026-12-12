@@ -17,12 +17,14 @@ const MESSAGES: Record<OpenInvitationError | "empty", string> = {
 export function InviteEnvelope() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [pending, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
 
   function reprompt(message: string) {
     setError(message);
+    setAttempt((n) => n + 1);
     setShaking(true);
     input.current?.focus();
     input.current?.select();
@@ -113,7 +115,9 @@ export function InviteEnvelope() {
             aria-live="polite"
             className="mt-2 min-h-10 text-sm text-rose"
           >
-            {error}
+            <span key={attempt} className="letter-error">
+              {error}
+            </span>
           </p>
 
           <button

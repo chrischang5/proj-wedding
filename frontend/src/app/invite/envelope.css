@@ -112,6 +112,10 @@
   animation: letter-shake 0.4s ease-in-out;
 }
 
+.letter-error {
+  animation: letter-error-in 0.3s ease-out;
+}
+
 /* The folded letter: the top half, with the bottom half folded up over it. */
 .letter {
   position: absolute;
@@ -235,6 +239,12 @@
   from {
     opacity: 0;
     visibility: hidden;
+  }
+}
+
+@keyframes letter-error-in {
+  from {
+    opacity: 0;
   }
 }
 
