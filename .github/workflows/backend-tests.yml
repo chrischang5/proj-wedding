@@ -12,8 +12,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # Without this, a hung test (say, waiting on a database lock) runs for
-    # GitHub's 6-hour default on private-repo minutes.
+    # Without this, a hung test runs for GitHub's 6-hour default on
+    # private-repo minutes.
     timeout-minutes: 10
 
     services:
@@ -24,7 +24,6 @@ jobs:
           POSTGRES_PASSWORD: postgres
         ports:
           - 5432:5432
-        # Don't start the steps until Postgres accepts connections.
         options: >-
           --health-cmd pg_isready
           --health-interval 5s
@@ -38,7 +37,7 @@ jobs:
       DB_PASSWORD: postgres
       DB_NAME: proj_wedding
       # backend/.env is gitignored, so DEBUG is off here and settings.py
-      # requires a key. This throwaway value is not a secret.
+      # requires a key.
       DJANGO_SECRET_KEY: ci-only-not-a-real-secret
 
     defaults:
@@ -54,7 +53,6 @@ jobs:
         with:
           enable-cache: true
 
-      # --locked fails if uv.lock is out of date with pyproject.toml.
       - run: uv sync --locked
 
       # The test database is built from the migrations, so a model change

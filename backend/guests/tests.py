@@ -151,7 +151,7 @@ class InvitationApiTests(TestCase):
     def test_update_invitation_email_longer_than_column_returns_422(self):
         response = self.client.put(
             self.url(self.invitation.invite_code),
-            {"email": "a" * 250 + "@x.io"},  # 255 characters
+            {"email": "a" * 250 + "@x.io"},
             content_type="application/json",
         )
 
@@ -162,7 +162,6 @@ class InvitationApiTests(TestCase):
     def test_update_invitation_keeps_a_concurrent_admin_edit(self):
         def load_then_admin_edits(*args, **kwargs):
             invitation = get_object_or_404(*args, **kwargs)
-            # The admin renames the invitation after the view has loaded it.
             Invitation.objects.filter(pk=invitation.pk).update(name="The Smith Family")
             return invitation
 
@@ -254,7 +253,6 @@ class GuestApiTests(TestCase):
         self.assertIsNone(self.alice.responded_at)
 
     def test_update_guest_from_another_invitation_returns_404(self):
-        # Smiths' code, Bob's id: Bob belongs to the Joneses.
         response = self.put(
             self.smiths.invite_code,
             self.bob.id,
@@ -266,8 +264,7 @@ class GuestApiTests(TestCase):
         self.assertEqual(self.bob.rsvp_status, RSVPStatus.NO_ANSWER)
 
     def test_update_guest_cross_invitation_matches_nonexistent_guest(self):
-        # A wrong invitation must look the same as a guest that does not
-        # exist, so a caller cannot use the API to discover guest ids.
+        # If they differed, a caller could use the API to discover guest ids.
         payload = {"rsvp_status": "DECLINED", "dietary_notes": ""}
 
         wrong_invitation = self.put(self.smiths.invite_code, self.bob.id, payload)
@@ -326,7 +323,6 @@ class GuestApiTests(TestCase):
     def test_update_guest_keeps_a_concurrent_admin_edit(self):
         def load_then_admin_edits(*args, **kwargs):
             guest = get_object_or_404(*args, **kwargs)
-            # The admin fixes the surname after the view has loaded the guest.
             Guest.objects.filter(pk=guest.pk).update(last_name="Smith")
             return guest
 
