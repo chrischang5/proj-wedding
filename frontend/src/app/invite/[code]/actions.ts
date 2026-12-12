@@ -1,0 +1,65 @@
+"use server";
+
+import {
+  ApiError,
+  getInvitation,
+  updateGuest,
+  updateInvitation,
+} from "@/lib/api";
+import { normalizeInviteCode } from "@/lib/invite-code";
+import {
+  EMAIL_INVALID,
+  parseRsvpForm,
+  validateRsvp,
+  type Rsvp,
+  type RsvpErrors,
+} from "./rsvp";
+
+export type SubmitRsvpResult =
+  | { status: "saved"; rsvp: Rsvp }
+  | { status: "invalid"; errors: RsvpErrors }
+  | { status: "changed" }
+  | { status: "failed" };
+
+export async function submitRsvp(
+  rawCode: string,
+  input: unknown,
+): Promise<SubmitRsvpResult> {
+  const code = typeof rawCode === "string" ? normalizeInviteCode(rawCode) : "";
+  const form = parseRsvpForm(input);
+  if (!code || !form) {
+    return { status: "failed" };
+  }
+
+  try {
+    const invitation = await getInvitation(code);
+    if (invitation.guests.some(({ id }) => !form.guests.some((g) => g.id === id))) {
+      return { status: "changed" };
+    }
+    const result = validateRsvp(form, invitation.guests);
+    if (!result.ok) {
+      return { status: "invalid", errors: result.errors };
+    }
+
+    const { email, guests } = result.rsvp;
+    const emailAccepted = await updateInvitation(code, { email }).then(
+      () => true,
+      (error: unknown) => {
+        if (error instanceof ApiError && error.status === 422) return false;
+        throw error;
+      },
+    );
+    if (!emailAccepted) {
+      return { status: "invalid", errors: { email: EMAIL_INVALID, guests: {} } };
+    }
+
+    await Promise.all(
+      guests.map(({ id, rsvp_status, dietary_notes }) =>
+        updateGuest(code, id, { rsvp_status, dietary_notes }),
+      ),
+    );
+    return { status: "saved", rsvp: result.rsvp };
+  } catch {
+    return { status: "failed" };
+  }
+}

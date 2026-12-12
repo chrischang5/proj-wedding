@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* `static` emits every color as a CSS variable, so plain stylesheets (like the
+   envelope's) can use them too. */
+@theme static {
+  --color-cream: #fffbea;
+  --color-paper: #fffdf6;
+  --color-butter: #fdf0b8;
+
+  --color-mint: #e6f2df;
+  --color-sage: #c6e2bd;
+  --color-fern: #a8cf9d;
+
+  --color-blush: #fbe3e8;
+  --color-petal: #f0b3c2;
+
+  --color-ink: #2f3d33;
+  --color-moss: #4c6b53;
+  --color-rose: #a8435b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-cormorant);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
 }
