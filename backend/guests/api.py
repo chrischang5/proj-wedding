@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404
 from ninja import Field, ModelSchema, Router, Schema
 from pydantic import AfterValidator
 
-from .models import Guest, Invitation
+from .models import Guest, Invitation, RSVPStatus
 
 router = Router()
 
@@ -25,6 +25,12 @@ class InvitationIn(Schema):
     email: Annotated[str, AfterValidator(check_email)] = Field(
         max_length=254  # The column's max_length.
     )
+
+
+class GuestIn(Schema):
+    # NO_ANSWER means the guest hasn't replied, so a reply can't set it.
+    rsvp_status: Literal[RSVPStatus.ATTENDING, RSVPStatus.DECLINED]
+    dietary_notes: str = Field(max_length=500)  # The frontend's limit too.
 
 
 class GuestOut(ModelSchema):
