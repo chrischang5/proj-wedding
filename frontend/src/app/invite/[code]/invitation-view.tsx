@@ -9,9 +9,6 @@ import { formFromInvitation, savedRsvp, type Rsvp } from "./rsvp";
 
 type Step = "overview" | "saved" | "form";
 
-// The "Manage invite" flow: guests who have already responded see their
-// response first; everyone else goes straight to the form. Saving shows the
-// response, and editing goes back to the form.
 export function InvitationView({
   code,
   invitation,
@@ -21,7 +18,6 @@ export function InvitationView({
 }) {
   const [rsvp, setRsvp] = useState(() => savedRsvp(invitation));
   const [step, setStep] = useState<Step>(rsvp ? "overview" : "form");
-  // False on first load, so the page doesn't grab focus before anyone acts.
   const [moved, setMoved] = useState(false);
 
   function goTo(next: Step) {

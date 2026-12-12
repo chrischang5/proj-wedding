@@ -6,8 +6,6 @@ import { INVITE_CODE_MAX_LENGTH, normalizeInviteCode } from "@/lib/invite-code";
 
 export type OpenInvitationError = "incorrect" | "unavailable";
 
-// Checks the code against the backend. A correct code redirects to the
-// invitation, so this only returns when the code can't be used.
 export async function openInvitation(
   rawCode: string,
 ): Promise<{ error: OpenInvitationError }> {

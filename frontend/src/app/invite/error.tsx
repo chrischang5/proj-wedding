@@ -1,7 +1,5 @@
 "use client";
 
-// Catches anything unexpected on the invite pages, such as the backend being
-// down while an invitation loads.
 export default function InviteError({ retry }: { retry: () => void }) {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">

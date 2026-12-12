@@ -1,8 +1,5 @@
 import type { Guest, Invitation } from "@/lib/api";
 
-// Shared by the form (instant feedback) and the Server Action (the check that
-// counts), so the two can't drift apart.
-
 export type Answer = "ATTENDING" | "DECLINED";
 
 export const ANSWER_LABELS: Record<Answer, string> = {
@@ -12,7 +9,6 @@ export const ANSWER_LABELS: Record<Answer, string> = {
 
 export type RsvpForm = {
   email: string;
-  // "" until the guest picks an answer.
   guests: { id: number; rsvp_status: Answer | ""; dietary_notes: string }[];
 };
 
@@ -35,8 +31,6 @@ function isAnswer(value: unknown): value is Answer {
   return value === "ATTENDING" || value === "DECLINED";
 }
 
-// The response on file, or null if anyone still needs to answer. The form
-// saves everyone's answers at once, so a partial response isn't one yet.
 export function savedRsvp(invitation: Invitation): Rsvp | null {
   if (invitation.guests.length === 0) return null;
 
@@ -48,7 +42,6 @@ export function savedRsvp(invitation: Invitation): Rsvp | null {
   return { email: invitation.email, guests };
 }
 
-// Prefilled with any earlier answers, so coming back shows what was sent.
 export function formFromInvitation(invitation: Invitation): RsvpForm {
   return {
     email: invitation.email,
@@ -60,8 +53,6 @@ export function formFromInvitation(invitation: Invitation): RsvpForm {
   };
 }
 
-// Checks the form against the invitation's real guests: every guest needs an
-// answer. Returns the cleaned-up RSVP to save, or what to fix.
 export function validateRsvp(
   form: RsvpForm,
   guests: Guest[],
@@ -104,8 +95,6 @@ export function validateRsvp(
   return { ok: true, rsvp };
 }
 
-// Server Actions can be called with anything, so check the shape before
-// trusting it.
 export function parseRsvpForm(input: unknown): RsvpForm | null {
   if (typeof input !== "object" || input === null) return null;
   const { email, guests } = input as Record<string, unknown>;

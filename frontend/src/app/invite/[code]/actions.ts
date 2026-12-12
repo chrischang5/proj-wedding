@@ -32,9 +32,6 @@ export async function submitRsvp(
   }
 
   try {
-    // Validate against the invitation's real guests, not the list the
-    // browser sent. The invite code is what authorizes the change: the
-    // backend only finds guests that belong to this invitation.
     const invitation = await getInvitation(code);
     if (invitation.guests.some(({ id }) => !form.guests.some((g) => g.id === id))) {
       return { status: "changed" };

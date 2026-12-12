@@ -9,8 +9,6 @@ const ANSWER_CLASSES: Record<Answer, string> = {
   DECLINED: "bg-blush",
 };
 
-// What the invitation's response looks like now: shown right after saving,
-// and to guests who come back after already responding.
 export function Overview({
   invitation,
   rsvp,

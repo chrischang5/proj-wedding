@@ -20,8 +20,6 @@ export type Invitation = {
   guests: Guest[];
 };
 
-// Carries the HTTP status, so callers can tell "no such invitation" (404)
-// apart from the backend being down.
 export class ApiError extends Error {
   readonly status: number;
 

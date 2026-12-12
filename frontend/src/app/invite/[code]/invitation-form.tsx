@@ -40,7 +40,6 @@ function fullName(guest: Guest) {
   return `${guest.first_name} ${guest.last_name}`.trim();
 }
 
-// Moves focus to the first field that needs fixing, in page order.
 function focusFirstError(errors: RsvpErrors, form: RsvpForm) {
   const guest = form.guests.find((g) => errors.guests[g.id]);
   const id = guest ? `rsvp-${guest.id}-ATTENDING` : errors.email && "email";
@@ -60,7 +59,6 @@ export function InvitationForm({
   initial: RsvpForm;
   focusTitle: boolean;
   onSaved: (rsvp: Rsvp) => void;
-  // Only when editing a response that's already saved.
   onCancel?: () => void;
 }) {
   const [form, setForm] = useState(initial);

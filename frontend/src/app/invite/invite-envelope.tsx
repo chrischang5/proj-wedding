@@ -12,8 +12,6 @@ const MESSAGES: Record<OpenInvitationError | "empty", string> = {
   unavailable: "We couldn’t check your code just now. Please try again.",
 };
 
-// A folded letter rises out of the envelope and opens up to the invite code
-// box. The animation itself is CSS: see envelope.css.
 export function InviteEnvelope() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -38,8 +36,6 @@ export function InviteEnvelope() {
     }
 
     startTransition(async () => {
-      // A correct code redirects (Next.js handles that); otherwise we get
-      // back why the code can't be used.
       const { error } = await openInvitation(code).catch((thrown: unknown) => {
         unstable_rethrow(thrown);
         return { error: "unavailable" } as const;

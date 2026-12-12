@@ -5,7 +5,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 export const buttonClass =
   "w-full rounded-full px-6 py-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss disabled:opacity-60";
 
-// The paper card each step of the invitation sits on.
 export function Card({
   title,
   focusTitle = false,
@@ -13,7 +12,7 @@ export function Card({
 }: {
   title: string;
   // Switching steps removes the button that was just clicked, so focus moves
-  // to the new step's title instead of getting lost. Not on first load.
+  // to the new step's title instead of getting lost.
   focusTitle?: boolean;
   children: ReactNode;
 }) {

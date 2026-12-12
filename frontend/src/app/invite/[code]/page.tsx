@@ -14,7 +14,6 @@ export default function InvitationPage({
 }: PageProps<"/invite/[code]">) {
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-10">
-      {/* The code is only known per request, so the invitation streams in. */}
       <Suspense
         fallback={<p className="text-moss">Opening your invitation…</p>}
       >

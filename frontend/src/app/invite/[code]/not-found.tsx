@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// Someone opened /invite/<code> directly with a code that doesn't exist.
 export default function InvitationNotFound() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-4 px-4 text-center">
