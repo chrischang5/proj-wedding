@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Pastel yellow, green and pink. Surfaces stay pastel; text stays dark so it
+ * reads clearly on all of them. `static` emits every color as a CSS variable,
+ * so plain stylesheets (like the envelope's) can use them too.
+ */
+@theme static {
+  /* Yellow */
+  --color-cream: #fffbea; /* page */
+  --color-paper: #fffdf6; /* letters and cards */
+  --color-butter: #fdf0b8;
+
+  /* Green */
+  --color-mint: #e6f2df;
+  --color-sage: #c6e2bd; /* envelope, primary buttons */
+  --color-fern: #a8cf9d; /* envelope flap, borders */
+
+  /* Pink */
+  --color-blush: #fbe3e8; /* envelope lining */
+  --color-petal: #f0b3c2; /* wax seal */
+
+  /* Text */
+  --color-ink: #2f3d33;
+  --color-moss: #4c6b53; /* secondary text, focus rings */
+  --color-rose: #a8435b; /* errors */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-cormorant);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
 }
