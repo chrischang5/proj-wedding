@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import type { Guest, Invitation } from "@/lib/api";
 import { submitRsvp } from "./actions";
 import { buttonClass, Card } from "./card";
@@ -86,7 +87,7 @@ export function InvitationForm({
 
     const check = validateRsvp(form, invitation.guests);
     if (!check.ok) {
-      setErrors(check.errors);
+      flushSync(() => setErrors(check.errors));
       focusFirstError(check.errors, form);
       return;
     }
@@ -99,7 +100,7 @@ export function InvitationForm({
       if (result.status === "saved") {
         onSaved(result.rsvp);
       } else if (result.status === "invalid") {
-        setErrors(result.errors);
+        flushSync(() => setErrors(result.errors));
         focusFirstError(result.errors, form);
       } else {
         setProblem(result.status);
