@@ -27,6 +27,11 @@ const CHOICES: { value: Answer; checked: string }[] = [
 
 const NO_ERRORS: RsvpErrors = { guests: {} };
 
+const PROBLEMS = {
+  failed: "We couldn’t save your response. Please try again.",
+  changed: "Your invitation has been updated. Please reload the page.",
+};
+
 const inputClass =
   "mt-2 w-full rounded-lg border border-fern bg-white px-4 py-2.5 outline-none focus:border-moss focus:ring-2 focus:ring-sage aria-invalid:border-rose";
 
@@ -59,7 +64,7 @@ export function InvitationForm({
 }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState(NO_ERRORS);
-  const [failed, setFailed] = useState(false);
+  const [problem, setProblem] = useState<keyof typeof PROBLEMS | null>(null);
   const [pending, startTransition] = useTransition();
 
   function setAnswer(id: number, changes: Partial<RsvpForm["guests"][number]>) {
@@ -76,7 +81,7 @@ export function InvitationForm({
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFailed(false);
+    setProblem(null);
 
     const check = validateRsvp(form, invitation.guests);
     if (!check.ok) {
@@ -96,7 +101,7 @@ export function InvitationForm({
         setErrors(result.errors);
         focusFirstError(result.errors, form);
       } else {
-        setFailed(true);
+        setProblem(result.status);
       }
     });
   }
@@ -201,9 +206,9 @@ export function InvitationForm({
           )}
         </div>
 
-        {failed && (
+        {problem && (
           <p role="alert" className="mb-4 text-center text-sm text-rose">
-            We couldn&rsquo;t save your response. Please try again.
+            {PROBLEMS[problem]}
           </p>
         )}
 

@@ -18,6 +18,7 @@ import {
 export type SubmitRsvpResult =
   | { status: "saved"; rsvp: Rsvp }
   | { status: "invalid"; errors: RsvpErrors }
+  | { status: "changed" }
   | { status: "failed" };
 
 export async function submitRsvp(
@@ -35,6 +36,9 @@ export async function submitRsvp(
     // browser sent. The invite code is what authorizes the change: the
     // backend only finds guests that belong to this invitation.
     const invitation = await getInvitation(code);
+    if (invitation.guests.some(({ id }) => !form.guests.some((g) => g.id === id))) {
+      return { status: "changed" };
+    }
     const result = validateRsvp(form, invitation.guests);
     if (!result.ok) {
       return { status: "invalid", errors: result.errors };
