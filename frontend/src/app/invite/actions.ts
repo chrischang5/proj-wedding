@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { ApiError, getInvitation } from "@/lib/api";
-import { normalizeInviteCode } from "@/lib/invite-code";
+import { INVITE_CODE_MAX_LENGTH, normalizeInviteCode } from "@/lib/invite-code";
 
 export type OpenInvitationError = "incorrect" | "unavailable";
 
@@ -13,7 +13,7 @@ export async function openInvitation(
 ): Promise<{ error: OpenInvitationError }> {
   // Anyone can call a Server Action, so don't trust the argument's type.
   const code = typeof rawCode === "string" ? normalizeInviteCode(rawCode) : "";
-  if (!code || code.length > 50) {
+  if (!code || code.length > INVITE_CODE_MAX_LENGTH) {
     return { error: "incorrect" };
   }
 
