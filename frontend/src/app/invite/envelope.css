@@ -1,0 +1,268 @@
+/*
+ * The envelope on the invite code page.
+ *
+ * 1. The flap opens and the seal fades.
+ * 2. The folded letter rises out of the envelope.
+ * 3. The envelope slides away.
+ * 4. The letter's folded half swings down, and the code form appears on it.
+ *
+ * Base styles are the final state: open letter, envelope gone. Each
+ * animation plays from the earlier state into it (fill-mode: backwards), so
+ * with reduced motion the page simply shows the open letter.
+ *
+ * Layers, back to front: lining, letter, pocket, flap, seal, code form.
+ */
+
+.envelope {
+  --w: min(88vw, 26rem);
+  --h: 15rem; /* each half of the letter */
+  --top: 1rem; /* the letter's top once it is out */
+  --env-h: calc(var(--h) + 1.5rem);
+  /* Once risen, 40% of the folded letter is still in the envelope. */
+  --env-top: calc(var(--top) + var(--h) * 0.6);
+  --flap-h: calc(var(--env-h) * 0.56);
+
+  position: relative;
+  width: var(--w);
+  height: calc(var(--h) * 2 + var(--top) * 2);
+  overflow: hidden;
+  perspective: 1500px;
+  animation: envelope-in 0.5s ease-out backwards;
+}
+
+/* Envelope pieces: decorative, and gone (slid down, faded) once the letter
+   is out. */
+.envelope-lining,
+.envelope-pocket,
+.envelope-flap {
+  position: absolute;
+  top: var(--env-top);
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8rem;
+}
+
+.envelope-lining {
+  height: var(--env-h);
+  border-radius: 0.5rem;
+  background: var(--color-blush);
+  animation: envelope-away 0.5s ease-in 1.75s backwards;
+}
+
+/* The front: the side and bottom flaps, with a V at the top. */
+.envelope-pocket {
+  height: var(--env-h);
+  z-index: 3;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: var(--color-sage);
+  clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+  animation: envelope-away 0.5s ease-in 1.75s backwards;
+}
+
+.envelope-pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-mint);
+  opacity: 0.55;
+  clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+}
+
+.envelope-flap {
+  height: var(--flap-h);
+  z-index: 1;
+  transform-origin: top;
+  transform: rotateX(180deg);
+  background: var(--color-fern);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation:
+    flap-open 0.6s ease-in-out 0.3s backwards,
+    envelope-away 0.5s ease-in 1.75s backwards;
+}
+
+.envelope-seal {
+  position: absolute;
+  top: calc(var(--env-top) + var(--flap-h) - 1.5rem);
+  left: calc(50% - 1.5rem);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: var(--color-petal);
+  color: var(--color-paper);
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  animation: seal-fade 0.25s ease-in 0.3s backwards;
+}
+
+/* Holds the letter and the code form, so a wrong code shakes them together. */
+.letter-group {
+  position: absolute;
+  inset: 0;
+}
+
+.letter-group.is-shaking {
+  animation: letter-shake 0.4s ease-in-out;
+}
+
+/* The folded letter: the top half, with the bottom half folded up over it. */
+.letter {
+  position: absolute;
+  top: var(--top);
+  left: 1rem;
+  right: 1rem;
+  height: var(--h);
+  z-index: 2;
+  perspective: 1500px;
+  animation: letter-rise 0.8s cubic-bezier(0.22, 0.8, 0.3, 1) 0.9s backwards;
+}
+
+.letter-paper {
+  background: var(--color-paper);
+  box-shadow: 0 1px 3px rgb(47 61 51 / 0.12);
+}
+
+/* A soft shadow along the fold, on both halves. */
+.letter-top {
+  height: 100%;
+  border-radius: 0.375rem 0.375rem 0 0;
+  background-image: linear-gradient(to bottom, transparent 75%, rgb(47 61 51 / 0.05));
+}
+
+.letter-bottom {
+  border-radius: 0 0 0.375rem 0.375rem;
+  background-image: linear-gradient(to top, transparent 75%, rgb(47 61 51 / 0.05));
+}
+
+/* The folded half. It swings down around the fold, toward the viewer. */
+.letter-cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom;
+  transform: rotateX(-180deg);
+  transform-style: preserve-3d;
+  animation: letter-unfold 0.8s cubic-bezier(0.45, 0, 0.2, 1) 2.25s backwards;
+}
+
+.letter-cover-front,
+.letter-cover-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+/* The outside of the letter, seen while it is folded. */
+.letter-cover-front {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.75rem;
+  border-radius: 0.375rem 0.375rem 0 0;
+  box-shadow:
+    inset 0 0 0 0.75rem var(--color-paper),
+    inset 0 0 0 calc(0.75rem + 1px) var(--color-fern),
+    0 1px 3px rgb(47 61 51 / 0.12);
+}
+
+.letter-cover-back {
+  transform: rotateX(180deg);
+}
+
+/* The code form sits flat on the page, exactly where the folded half lands,
+   and appears as it lands. Keeping inputs out of 3D transforms keeps the
+   text crisp and the caret well-behaved. */
+.letter-form {
+  position: absolute;
+  top: calc(var(--top) + var(--h));
+  left: 1rem;
+  right: 1rem;
+  height: var(--h);
+  z-index: 6;
+  animation: letter-form-in 0.3s ease-out 3s backwards;
+}
+
+@keyframes envelope-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes seal-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+/* Stays in front of the pocket while it opens; drops behind the letter after. */
+@keyframes flap-open {
+  from {
+    transform: rotateX(0deg);
+    z-index: 4;
+  }
+  to {
+    z-index: 4;
+  }
+}
+
+@keyframes envelope-away {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes letter-rise {
+  from {
+    transform: translateY(calc(var(--h) * 0.6 + 1rem));
+  }
+}
+
+@keyframes letter-unfold {
+  from {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes letter-form-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes letter-shake {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .envelope-lining,
+  .envelope-pocket,
+  .envelope-flap,
+  .envelope-seal,
+  .letter,
+  .letter-cover,
+  .letter-form,
+  .letter-group.is-shaking {
+    animation: none;
+  }
+}
