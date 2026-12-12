@@ -20,6 +20,15 @@ jobs:
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
       (github.event.action != 'edited' || github.event.changes.base != null)
 
+    # A new review cancels an unfinished one of the same PR, whose verdict
+    # would be for a head that's gone or already reviewed. Moving a stacked PR
+    # onto main and then rebasing it otherwise reviews it twice.
+    # cancel-in-progress repeats the edited half of the if above, so an edit
+    # that doesn't start a review, such as a new title, can't cancel one.
+    concurrency:
+      group: claude-review-${{ github.event.pull_request.number }}
+      cancel-in-progress: ${{ github.event.action != 'edited' || github.event.changes.base != null }}
+
     runs-on: ubuntu-latest
     permissions:
       contents: read
