@@ -40,6 +40,7 @@ async function request<T>(
     method,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) {
     throw new ApiError(
