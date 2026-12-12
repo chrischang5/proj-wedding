@@ -46,6 +46,40 @@ class InvitationApiTests(TestCase):
             },
         )
 
+    def test_get_invitation_lists_only_its_own_guests(self):
+        alice = Guest.objects.create(
+            first_name="Alice",
+            last_name="Smith",
+            dietary_notes="vegetarian",
+            invitation=self.invitation,
+        )
+        bob = Guest.objects.create(first_name="Bob", invitation=self.invitation)
+        joneses = Invitation.objects.create(name="The Joneses")
+        Guest.objects.create(first_name="Carol", invitation=joneses)
+
+        response = self.client.get(self.url(self.invitation.invite_code))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["guests"],
+            [
+                {
+                    "id": alice.id,
+                    "first_name": "Alice",
+                    "last_name": "Smith",
+                    "rsvp_status": "NO_ANSWER",
+                    "dietary_notes": "vegetarian",
+                },
+                {
+                    "id": bob.id,
+                    "first_name": "Bob",
+                    "last_name": "",
+                    "rsvp_status": "NO_ANSWER",
+                    "dietary_notes": "",
+                },
+            ],
+        )
+
     def test_get_invitation_unknown_code_returns_404(self):
         response = self.client.get(self.url("NOTACODE"))
 
