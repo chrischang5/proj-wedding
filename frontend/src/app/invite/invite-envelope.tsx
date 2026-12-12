@@ -1,6 +1,7 @@
 "use client";
 
 import "./envelope.css";
+import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { normalizeInviteCode } from "@/lib/invite-code";
 import { openInvitation, type OpenInvitationError } from "./actions";
@@ -37,7 +38,10 @@ export function InviteEnvelope() {
     startTransition(async () => {
       // A correct code redirects (Next.js handles that); otherwise we get
       // back why the code can't be used.
-      const { error } = await openInvitation(code);
+      const { error } = await openInvitation(code).catch((thrown: unknown) => {
+        unstable_rethrow(thrown);
+        return { error: "unavailable" } as const;
+      });
       reprompt(MESSAGES[error]);
     });
   }

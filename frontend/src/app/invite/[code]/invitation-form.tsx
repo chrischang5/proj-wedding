@@ -87,7 +87,9 @@ export function InvitationForm({
 
     setErrors(NO_ERRORS);
     startTransition(async () => {
-      const result = await submitRsvp(code, form);
+      const result = await submitRsvp(code, form).catch(
+        () => ({ status: "failed" }) as const,
+      );
       if (result.status === "saved") {
         onSaved(result.rsvp);
       } else if (result.status === "invalid") {
