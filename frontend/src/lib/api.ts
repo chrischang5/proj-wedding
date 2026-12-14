@@ -2,8 +2,6 @@
 // only: API_URL is not exposed to the browser.
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:8000";
 
-export type Health = { status: string };
-
 export type RsvpStatus = "ATTENDING" | "DECLINED" | "NO_ANSWER";
 
 export type Guest = {
@@ -52,10 +50,6 @@ async function request<T>(
 
 function invitationPath(inviteCode: string) {
   return `/api/invitation/${encodeURIComponent(inviteCode)}`;
-}
-
-export function getHealth() {
-  return request<Health>("GET", "/health");
 }
 
 export function getInvitation(inviteCode: string) {
