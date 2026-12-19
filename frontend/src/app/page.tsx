@@ -60,7 +60,7 @@ export default function Home() {
           </ul>
         </nav>
 
-        <p className="text-xs text-paper/80 sm:absolute sm:right-10 sm:bottom-10 sm:text-sm">
+        <p className="text-xs text-paper/80 sm:text-sm lg:absolute lg:right-10 lg:bottom-10">
           Photo © 2026 Ryan Funk Photography
         </p>
       </div>
