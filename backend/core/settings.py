@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "guests.apps.GuestsConfig",
+    "registry.apps.RegistryConfig",
 ]
 
 MIDDLEWARE = [
