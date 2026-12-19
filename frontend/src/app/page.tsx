@@ -26,7 +26,7 @@ export default function Home() {
           style={{ objectPosition: "50% 60%" }}
         />
         <div className="absolute inset-0 -z-10 bg-sage/15" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/40 via-30% to-transparent to-55%" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/40 via-30% to-transparent to-55%" />
 
         <div className="min-w-0 place-self-center px-5 pt-8 pb-[20svh] text-center text-shadow-lg text-shadow-ink/40">
           <h1 className={`${parisienne.className} text-[clamp(4.5rem,22vw,8rem)] leading-none wrap-break-word sm:text-[clamp(4.5rem,min(16vw,26svh),13rem)]`}>
@@ -69,7 +69,7 @@ export default function Home() {
 
       <section
         id="rsvp"
-        className="flex min-h-svh items-center justify-center px-4 py-10"
+        className="flex min-h-svh items-center justify-center bg-linear-to-b from-ink via-sage via-30% to-mint to-60% px-4 py-10"
       >
         <InviteEnvelope />
       </section>
