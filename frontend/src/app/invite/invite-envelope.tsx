@@ -84,9 +84,9 @@ export function InviteEnvelope() {
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-moss">
               Chris &amp; Erin
             </p>
-            <h1 className="mt-2 font-serif text-4xl font-medium">
+            <h2 className="mt-2 font-serif text-4xl font-medium">
               You&rsquo;re invited
-            </h1>
+            </h2>
             <p className="mt-3 text-sm text-moss">
               We&rsquo;d love for you to celebrate with us.
             </p>
