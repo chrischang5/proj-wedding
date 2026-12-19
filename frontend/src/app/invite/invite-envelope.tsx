@@ -81,14 +81,11 @@ export function InviteEnvelope() {
       >
         <div className="letter">
           <div className="letter-paper letter-top flex flex-col items-center justify-center px-6 text-center">
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-moss">
-              Chris &amp; Erin
-            </p>
-            <h2 className="mt-2 font-serif text-4xl font-medium">
+            <h2 className="font-serif text-4xl font-medium">
               You&rsquo;re invited
             </h2>
-            <p className="mt-3 text-sm text-moss">
-              We&rsquo;d love for you to celebrate with us.
+            <p className="mt-3 text-sm text-pretty text-moss">
+              Chris &amp; Erin would love to celebrate with you.
             </p>
           </div>
 
@@ -97,7 +94,7 @@ export function InviteEnvelope() {
               <span className="grid size-16 place-items-center rounded-full border border-fern font-serif text-2xl font-semibold text-moss">
                 C&amp;E
               </span>
-              <span className="text-xs font-medium uppercase tracking-[0.25em] text-moss">
+              <span className="text-sm text-moss">
                 Chris &amp; Erin
               </span>
             </div>
@@ -125,7 +122,7 @@ export function InviteEnvelope() {
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
-            className="mt-2 w-full rounded-lg border border-fern bg-white px-4 py-3 text-center font-mono text-xl uppercase tracking-[0.3em] outline-none focus:border-moss focus:ring-2 focus:ring-sage aria-invalid:border-rose"
+            className="mt-2 w-full rounded-lg border border-fern bg-white px-4 py-3 text-center font-mono text-xl uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss aria-invalid:border-rose"
           />
           <p
             id="invite-code-error"
@@ -140,7 +137,7 @@ export function InviteEnvelope() {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss disabled:opacity-60"
+            className="w-full rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss active:translate-y-px disabled:opacity-60"
           >
             {pending ? "Opening…" : "Open invitation"}
           </button>
