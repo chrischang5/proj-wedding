@@ -2,7 +2,13 @@
 
 import "./envelope.css";
 import { unstable_rethrow } from "next/navigation";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { normalizeInviteCode } from "@/lib/invite-code";
 import { openInvitation, type OpenInvitationError } from "./actions";
 
@@ -18,7 +24,23 @@ export function InviteEnvelope() {
   const [attempt, setAttempt] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const envelope = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setOpen(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -50% 0px" },
+    );
+    if (envelope.current) observer.observe(envelope.current);
+    return () => observer.disconnect();
+  }, []);
 
   function reprompt(message: string) {
     setError(message);
@@ -45,7 +67,7 @@ export function InviteEnvelope() {
   }
 
   return (
-    <div className="envelope">
+    <div ref={envelope} className={`envelope${open ? " is-open" : ""}`}>
       <div className="envelope-lining" />
 
       <div

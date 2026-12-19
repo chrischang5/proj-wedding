@@ -20,6 +20,10 @@
   animation: envelope-in 0.5s ease-out backwards;
 }
 
+.envelope:not(.is-open) * {
+  animation-play-state: paused;
+}
+
 .envelope-lining,
 .envelope-pocket,
 .envelope-flap {
