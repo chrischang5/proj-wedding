@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -57,3 +58,46 @@ class RegistryItemTests(TestCase):
 
         with self.assertRaises(ProtectedError):
             invitation.delete()
+
+
+class RegistryItemsApiTests(TestCase):
+    url = "/api/registry/items"
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.invitation = Invitation.objects.create(name="The Smiths")
+        cls.item = RegistryItem.objects.create(
+            name="Toaster", price_cad=Decimal("49.99")
+        )
+
+    def test_get_items(self):
+        response = self.client.get(
+            self.url,
+            headers={"Authorization": f"Bearer {self.invitation.invite_code}"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json(),
+            [
+                {
+                    "id": self.item.id,
+                    "name": "Toaster",
+                    "description": "",
+                    "price_cad": "49.99",
+                    "product_url": "",
+                    "image_url": "",
+                }
+            ],
+        )
+
+    def test_get_items_without_a_valid_invite_code_returns_401(self):
+        for headers in [
+            {},
+            {"Authorization": "Bearer ABCD2345"},
+            {"Authorization": f"Bearer {uuid.uuid4()}"},
+        ]:
+            with self.subTest(headers=headers):
+                response = self.client.get(self.url, headers=headers)
+
+                self.assertEqual(response.status_code, 401)
