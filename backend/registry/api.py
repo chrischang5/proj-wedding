@@ -1,9 +1,11 @@
 import uuid
-from .models import RegistryItem
-from guests.models import Invitation
-from ninja import ModelSchema, Router
 
+from ninja import ModelSchema, Router
 from ninja.security import HttpBearer
+
+from guests.models import Invitation
+
+from .models import RegistryItem
 
 router = Router(tags=["Registry"])
 
