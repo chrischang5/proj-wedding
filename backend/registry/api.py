@@ -20,9 +20,15 @@ class AuthBearer(HttpBearer):
 
 
 class RegistryItemOut(ModelSchema):
+    claimed: bool
+
     class Meta:
         model = RegistryItem
         exclude = ["claimed_invitation"]
+
+    @staticmethod
+    def resolve_claimed(obj):
+        return obj.claimed_invitation_id is not None
 
 
 @router.get("/items", auth=AuthBearer(), response=list[RegistryItemOut])

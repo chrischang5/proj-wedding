@@ -87,9 +87,23 @@ class RegistryItemsApiTests(TestCase):
                     "price_cad": "49.99",
                     "product_url": "",
                     "image_url": "",
+                    "claimed": False,
                 }
             ],
         )
+
+    def test_get_items_shows_claimed_items_without_who_claimed_them(self):
+        self.item.claimed_invitation = self.invitation
+        self.item.save()
+
+        response = self.client.get(
+            self.url,
+            headers={"Authorization": f"Bearer {self.invitation.invite_code}"},
+        )
+
+        [item] = response.json()
+        self.assertIs(item["claimed"], True)
+        self.assertNotIn("claimed_invitation", item)
 
     def test_get_items_without_a_valid_invite_code_returns_401(self):
         for headers in [
