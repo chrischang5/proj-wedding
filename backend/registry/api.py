@@ -11,8 +11,6 @@ router = Router(tags=["Registry"])
 
 
 class AuthBearer(HttpBearer):
-    param_name = "X-Invite-Code"
-
     def authenticate(self, request, token):
         try:
             invite_code = uuid.UUID(token)
