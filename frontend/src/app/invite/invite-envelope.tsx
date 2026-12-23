@@ -3,7 +3,7 @@
 import "./envelope.css";
 import { unstable_rethrow } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
-import { INVITE_CODE_MAX_LENGTH, normalizeInviteCode } from "@/lib/invite-code";
+import { normalizeInviteCode } from "@/lib/invite-code";
 import { openInvitation, type OpenInvitationError } from "./actions";
 
 const MESSAGES: Record<OpenInvitationError | "empty", string> = {
@@ -103,7 +103,6 @@ export function InviteEnvelope() {
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
-            maxLength={INVITE_CODE_MAX_LENGTH}
             className="mt-2 w-full rounded-lg border border-fern bg-white px-4 py-3 text-center font-mono text-xl uppercase tracking-[0.3em] outline-none focus:border-moss focus:ring-2 focus:ring-sage aria-invalid:border-rose"
           />
           <p
