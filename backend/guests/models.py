@@ -1,33 +1,12 @@
-import secrets
+import uuid
 
 from django.db import models
-
-# No I, O, 0 or 1: they are easy to misread on paper.
-INVITE_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-
-
-def generate_invite_code():
-    return "".join(secrets.choice(INVITE_CODE_ALPHABET) for _ in range(8))
 
 
 class Invitation(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField(blank=True)
-    invite_code = models.CharField(
-        max_length=50, unique=True, default=generate_invite_code
-    )
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(
-                condition=models.Q(invite_code__regex=rf"^[{INVITE_CODE_ALPHABET}]+$"),
-                name="invitation_invite_code_valid",
-                violation_error_message=(
-                    f"Invite codes can only use these characters: "
-                    f"{INVITE_CODE_ALPHABET}"
-                ),
-            )
-        ]
+    invite_code = models.UUIDField(default=uuid.uuid4, unique=True)
 
     def __str__(self):
         return f"{self.name} {self.email}".strip()

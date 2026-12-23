@@ -1,5 +1,5 @@
-export const INVITE_CODE_MAX_LENGTH = 50;
+export const INVITE_CODE_MAX_LENGTH = 36;
 
 export function normalizeInviteCode(raw: string) {
-  return raw.replace(/[\s-]/g, "").toUpperCase();
+  return raw.replace(/\s/g, "").toLowerCase();
 }

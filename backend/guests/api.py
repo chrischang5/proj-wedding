@@ -1,3 +1,4 @@
+import uuid
 from typing import Annotated, Literal
 
 from django.core.exceptions import ValidationError
@@ -54,13 +55,13 @@ class InvitationOut(ModelSchema):
         fields = ["name", "email"]
 
 
-@router.get("/invitation/{invite_code}", response=InvitationOut)
-def invitation(request, invite_code: str):
+@router.get("/invitation/{uuid:invite_code}", response=InvitationOut)
+def invitation(request, invite_code: uuid.UUID):
     return get_object_or_404(Invitation, invite_code=invite_code)
 
 
-@router.put("/invitation/{invite_code}", response=InvitationOut)
-def update_invitation(request, invite_code: str, payload: InvitationIn):
+@router.put("/invitation/{uuid:invite_code}", response=InvitationOut)
+def update_invitation(request, invite_code: uuid.UUID, payload: InvitationIn):
     invitation = get_object_or_404(Invitation, invite_code=invite_code)
     data = payload.dict()
     for attr, value in data.items():
@@ -69,8 +70,8 @@ def update_invitation(request, invite_code: str, payload: InvitationIn):
     return invitation
 
 
-@router.put("/invitation/{invite_code}/guest/{guest_id}", response=GuestOut)
-def update_guest(request, invite_code: str, guest_id: int, payload: GuestIn):
+@router.put("/invitation/{uuid:invite_code}/guest/{guest_id}", response=GuestOut)
+def update_guest(request, invite_code: uuid.UUID, guest_id: int, payload: GuestIn):
     guest = get_object_or_404(Guest, id=guest_id, invitation__invite_code=invite_code)
     data = payload.dict()
     for attr, value in data.items():
