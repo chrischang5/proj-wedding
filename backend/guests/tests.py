@@ -1,8 +1,7 @@
+import uuid
 from datetime import timedelta
 from unittest import mock
 
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.shortcuts import get_object_or_404
 from django.test import TestCase
@@ -16,17 +15,7 @@ class InvitationTests(TestCase):
         smith = Invitation.objects.create(name="Smith")
         jones = Invitation.objects.create(name="Jones")
 
-        self.assertEqual(len(smith.invite_code), 8)
         self.assertNotEqual(smith.invite_code, jones.invite_code)
-
-    def test_invite_code_must_use_the_alphabet(self):
-        for code in ["", "abcd2345", "SMITH-27", "ABCD0123"]:
-            with self.subTest(code=code):
-                invitation = Invitation(name="Smith", invite_code=code)
-                with self.assertRaises(ValidationError):
-                    invitation.full_clean()
-                with self.assertRaises(IntegrityError), transaction.atomic():
-                    invitation.save()
 
     def test_cannot_delete_invitation_with_guests(self):
         invitation = Invitation.objects.create(name="Smith")
@@ -94,9 +83,11 @@ class InvitationApiTests(TestCase):
         )
 
     def test_get_invitation_unknown_code_returns_404(self):
-        response = self.client.get(self.url("NOTACODE"))
+        for code in [uuid.uuid4(), "NOTACODE"]:
+            with self.subTest(code=code):
+                response = self.client.get(self.url(code))
 
-        self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.status_code, 404)
 
     def test_update_invitation_changes_email(self):
         response = self.client.put(
@@ -125,13 +116,15 @@ class InvitationApiTests(TestCase):
         self.assertEqual(self.invitation.name, "The Smiths")
 
     def test_update_invitation_unknown_code_returns_404(self):
-        response = self.client.put(
-            self.url("NOTACODE"),
-            {"email": "new@example.com"},
-            content_type="application/json",
-        )
+        for code in [uuid.uuid4(), "NOTACODE"]:
+            with self.subTest(code=code):
+                response = self.client.put(
+                    self.url(code),
+                    {"email": "new@example.com"},
+                    content_type="application/json",
+                )
 
-        self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.status_code, 404)
 
     def test_update_invitation_invalid_or_blank_email_returns_422(self):
         for email in ("not-an-email", ""):
@@ -285,13 +278,15 @@ class GuestApiTests(TestCase):
         self.assertEqual(wrong_invitation.json(), no_such_guest.json())
 
     def test_update_guest_unknown_code_returns_404(self):
-        response = self.put(
-            "NOTACODE",
-            self.alice.id,
-            {"rsvp_status": "ATTENDING", "dietary_notes": ""},
-        )
+        for code in [uuid.uuid4(), "NOTACODE"]:
+            with self.subTest(code=code):
+                response = self.put(
+                    code,
+                    self.alice.id,
+                    {"rsvp_status": "ATTENDING", "dietary_notes": ""},
+                )
 
-        self.assertEqual(response.status_code, 404)
+                self.assertEqual(response.status_code, 404)
 
     def test_update_guest_invalid_rsvp_status_returns_422(self):
         response = self.put(
