@@ -2,7 +2,7 @@ from .models import RegistryItem
 from ninja import ModelSchema, Router
 
 
-router = Router()
+router = Router(tags=["Registry"])
 
 
 class RegistryItemOut(ModelSchema):
