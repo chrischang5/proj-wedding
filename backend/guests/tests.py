@@ -288,6 +288,15 @@ class GuestApiTests(TestCase):
 
                 self.assertEqual(response.status_code, 404)
 
+    def test_update_guest_non_numeric_id_returns_404(self):
+        response = self.put(
+            self.smiths.invite_code,
+            "abc",
+            {"rsvp_status": "ATTENDING", "dietary_notes": ""},
+        )
+
+        self.assertEqual(response.status_code, 404)
+
     def test_update_guest_invalid_rsvp_status_returns_422(self):
         response = self.put(
             self.smiths.invite_code,
