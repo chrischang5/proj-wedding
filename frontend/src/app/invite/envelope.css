@@ -20,9 +20,13 @@
   animation: envelope-in 0.5s ease-out backwards;
 }
 
-@media (scripting: enabled) {
+.envelope:not(.is-open) * {
+  animation-play-state: paused;
+}
+
+@media (scripting: none) {
   .envelope:not(.is-open) * {
-    animation-play-state: paused;
+    animation-play-state: running;
   }
 }
 
