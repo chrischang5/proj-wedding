@@ -30,8 +30,8 @@ export function InviteEnvelope() {
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
           setOpen(true);
           observer.disconnect();
         }
