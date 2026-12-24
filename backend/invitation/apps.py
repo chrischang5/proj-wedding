@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class GuestsConfig(AppConfig):
+class InvitationConfig(AppConfig):
     name = "invitation"
     label = "guests"
