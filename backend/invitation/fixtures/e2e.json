@@ -1,0 +1,17 @@
+[
+  {
+    "model": "guests.invitation",
+    "pk": 1,
+    "fields": { "name": "The Bennet Family", "invite_code": "e2e00000-0000-4000-8000-000000000001" }
+  },
+  {
+    "model": "guests.guest",
+    "pk": 1,
+    "fields": { "first_name": "Jane", "last_name": "Bennet", "invitation": 1 }
+  },
+  {
+    "model": "guests.guest",
+    "pk": 2,
+    "fields": { "first_name": "Charles", "last_name": "Bingley", "invitation": 1 }
+  }
+]
