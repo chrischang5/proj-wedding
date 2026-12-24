@@ -10,7 +10,7 @@ name: Auto-merge
 
 on:
   workflow_run:
-    workflows: ["Backend tests"]
+    workflows: ["Backend tests", "Frontend tests"]
     types: [completed]
   pull_request:
     types: [labeled]
@@ -31,14 +31,14 @@ jobs:
       (github.event_name == 'pull_request' && github.event.label.name == 'automerge')
     runs-on: ubuntu-latest
     steps:
-      - name: Merge if the backend tests passed
+      - name: Merge if the tests passed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           LABEL: automerge
-          TEST_CHECK: test
+          TEST_CHECKS: test frontend
         run: |
           set -euo pipefail
 
@@ -65,18 +65,20 @@ jobs:
             exit 0
           fi
 
-          # backend-tests.yml has no paths filter, so every pull request gets
-          # this check; a filter would leave frontend-only pull requests
-          # waiting here forever.
-          tests=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$TEST_CHECK" \
-            --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion] | map(tostring) | @tsv')
-          read -r test_status test_conclusion <<<"$tests"
-          if [ "$test_status" != "completed" ] || [ "$test_conclusion" != "success" ]; then
-            echo "The backend tests on $sha have not passed yet (status: $test_status, conclusion: $test_conclusion). Not merging."
-            exit 0
-          fi
+          # Neither test workflow has a paths filter, so every pull request gets
+          # both checks; a filter would leave pull requests that don't touch
+          # that side waiting here forever.
+          for check in $TEST_CHECKS; do
+            tests=$(gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=$check" \
+              --jq '.check_runs | sort_by(.started_at) | last | [.status, .conclusion] | map(tostring) | @tsv')
+            read -r test_status test_conclusion <<<"$tests"
+            if [ "$test_status" != "completed" ] || [ "$test_conclusion" != "success" ]; then
+              echo "The $check check on $sha has not passed yet (status: $test_status, conclusion: $test_conclusion). Not merging."
+              exit 0
+            fi
+          done
 
-          echo "The backend tests passed on $sha. Merging #$PR_NUMBER."
+          echo "The tests passed on $sha. Merging #$PR_NUMBER."
           # GitHub refuses to merge a pull request in a stack through its usual
           # merge API, which gh pr merge uses, so this uses the asynchronous
           # merge API, which merges any pull request. Merging a stacked pull
