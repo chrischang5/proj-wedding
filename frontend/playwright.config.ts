@@ -12,6 +12,7 @@ export default defineConfig({
         "uv run manage.py testserver e2e --addrport 127.0.0.1:8100 --noinput",
       cwd: "../backend",
       url: "http://127.0.0.1:8100/health",
+      env: { DB_NAME: "proj_wedding_e2e" },
     },
     {
       command: "npm run build && npm run start -- --port 3100",
