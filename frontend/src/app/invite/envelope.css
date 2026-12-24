@@ -229,7 +229,6 @@
 @keyframes letter-form-in {
   from {
     opacity: 0;
-    visibility: hidden;
   }
 }
 

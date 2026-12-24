@@ -67,7 +67,11 @@ export function InviteEnvelope() {
   }
 
   return (
-    <div ref={envelope} className={`envelope${open ? " is-open" : ""}`}>
+    <div
+      ref={envelope}
+      className={`envelope${open ? " is-open" : ""}`}
+      onFocus={() => setOpen(true)}
+    >
       <div className="envelope-lining" />
 
       <div
@@ -75,8 +79,13 @@ export function InviteEnvelope() {
         onAnimationEnd={(event) => {
           if (event.animationName === "letter-shake") setShaking(false);
           if (event.animationName === "letter-form-in") {
-            const { top, bottom } = event.currentTarget.getBoundingClientRect();
-            if (top < innerHeight && bottom > 0) {
+            const group = event.currentTarget;
+            const { top, bottom } = group.getBoundingClientRect();
+            if (
+              top < innerHeight &&
+              bottom > 0 &&
+              !group.contains(document.activeElement)
+            ) {
               input.current?.focus({ preventScroll: true });
             }
           }
