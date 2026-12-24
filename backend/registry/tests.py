@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase
 
-from guests.models import Invitation
+from invitation.models import Invitation
 
 from .models import RegistryItem
 
