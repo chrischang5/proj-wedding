@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Parisienne } from "next/font/google";
 import Image from "next/image";
+import Link from "next/link";
 import { InviteEnvelope } from "./invite/invite-envelope";
 import photo from "./proposal-garden.jpg";
 
@@ -43,12 +44,12 @@ export default function Home() {
           <nav aria-label="Wedding">
             <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:gap-x-10">
               <li>
-                <a
+                <Link
                   href="#rsvp"
                   className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-paper px-5 font-medium text-ink transition-colors hover:bg-butter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper active:translate-y-px sm:min-h-12 sm:px-7"
                 >
                   RSVP
-                </a>
+                </Link>
               </li>
               <li className="leading-tight">
                 Our Story{" "}
