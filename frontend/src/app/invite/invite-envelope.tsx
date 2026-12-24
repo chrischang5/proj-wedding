@@ -2,7 +2,13 @@
 
 import "./envelope.css";
 import { unstable_rethrow } from "next/navigation";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { normalizeInviteCode } from "@/lib/invite-code";
 import { openInvitation, type OpenInvitationError } from "./actions";
 
@@ -18,7 +24,23 @@ export function InviteEnvelope() {
   const [attempt, setAttempt] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useState(false);
+  const envelope = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setOpen(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -50% 0px" },
+    );
+    if (envelope.current) observer.observe(envelope.current);
+    return () => observer.disconnect();
+  }, []);
 
   function reprompt(message: string) {
     setError(message);
@@ -45,7 +67,11 @@ export function InviteEnvelope() {
   }
 
   return (
-    <div className="envelope">
+    <div
+      ref={envelope}
+      className={`envelope${open ? " is-open" : ""}`}
+      onFocus={() => setOpen(true)}
+    >
       <div className="envelope-lining" />
 
       <div
@@ -53,20 +79,25 @@ export function InviteEnvelope() {
         onAnimationEnd={(event) => {
           if (event.animationName === "letter-shake") setShaking(false);
           if (event.animationName === "letter-form-in") {
-            input.current?.focus({ preventScroll: true });
+            const group = event.currentTarget;
+            const { top, bottom } = group.getBoundingClientRect();
+            if (
+              top < innerHeight &&
+              bottom > 0 &&
+              !group.contains(document.activeElement)
+            ) {
+              input.current?.focus({ preventScroll: true });
+            }
           }
         }}
       >
         <div className="letter">
           <div className="letter-paper letter-top flex flex-col items-center justify-center px-6 text-center">
-            <p className="text-xs font-medium uppercase tracking-[0.25em] text-moss">
-              Chris &amp; Erin
-            </p>
-            <h1 className="mt-2 font-serif text-4xl font-medium">
+            <h2 className="font-serif text-4xl font-medium">
               You&rsquo;re invited
-            </h1>
-            <p className="mt-3 text-sm text-moss">
-              We&rsquo;d love for you to celebrate with us.
+            </h2>
+            <p className="mt-3 text-sm text-pretty text-moss">
+              Chris &amp; Erin would love to celebrate with you.
             </p>
           </div>
 
@@ -75,7 +106,7 @@ export function InviteEnvelope() {
               <span className="grid size-16 place-items-center rounded-full border border-fern font-serif text-2xl font-semibold text-moss">
                 C&amp;E
               </span>
-              <span className="text-xs font-medium uppercase tracking-[0.25em] text-moss">
+              <span className="text-sm text-moss">
                 Chris &amp; Erin
               </span>
             </div>
@@ -103,7 +134,7 @@ export function InviteEnvelope() {
             autoCapitalize="characters"
             autoCorrect="off"
             spellCheck={false}
-            className="mt-2 w-full rounded-lg border border-fern bg-white px-4 py-3 text-center font-mono text-xl uppercase tracking-[0.3em] outline-none focus:border-moss focus:ring-2 focus:ring-sage aria-invalid:border-rose"
+            className="mt-2 w-full rounded-lg border border-fern bg-white px-4 py-3 text-center font-mono text-xl uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss aria-invalid:border-rose"
           />
           <p
             id="invite-code-error"
@@ -118,7 +149,7 @@ export function InviteEnvelope() {
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss disabled:opacity-60"
+            className="w-full rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss active:translate-y-px disabled:opacity-60"
           >
             {pending ? "Opening…" : "Open invitation"}
           </button>

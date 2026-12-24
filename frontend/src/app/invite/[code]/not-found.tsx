@@ -10,7 +10,7 @@ export default function InvitationNotFound() {
         Please check the code on your invitation and try again.
       </p>
       <Link
-        href="/invite"
+        href="/#rsvp"
         className="rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss"
       >
         Enter your code

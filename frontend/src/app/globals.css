@@ -29,6 +29,17 @@
   color-scheme: light;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--color-cream);
   color: var(--color-ink);
