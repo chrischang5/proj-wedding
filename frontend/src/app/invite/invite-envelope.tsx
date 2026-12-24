@@ -78,15 +78,15 @@ export function InviteEnvelope() {
         className={`letter-group${shaking ? " is-shaking" : ""}`}
         onAnimationEnd={(event) => {
           if (event.animationName === "letter-shake") setShaking(false);
-          if (event.animationName === "letter-form-in") {
-            const group = event.currentTarget;
-            const { top, bottom } = group.getBoundingClientRect();
+          const field = input.current;
+          if (event.animationName === "letter-form-in" && field) {
+            const { top, bottom } = field.getBoundingClientRect();
             if (
-              top < innerHeight &&
-              bottom > 0 &&
-              !group.contains(document.activeElement)
+              top >= 0 &&
+              bottom <= innerHeight &&
+              !event.currentTarget.contains(document.activeElement)
             ) {
-              input.current?.focus({ preventScroll: true });
+              field.focus({ preventScroll: true });
             }
           }
         }}
