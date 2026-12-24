@@ -75,7 +75,10 @@ export function InviteEnvelope() {
         onAnimationEnd={(event) => {
           if (event.animationName === "letter-shake") setShaking(false);
           if (event.animationName === "letter-form-in") {
-            input.current?.focus({ preventScroll: true });
+            const { top, bottom } = event.currentTarget.getBoundingClientRect();
+            if (top < innerHeight && bottom > 0) {
+              input.current?.focus({ preventScroll: true });
+            }
           }
         }}
       >
