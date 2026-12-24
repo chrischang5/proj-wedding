@@ -4,5 +4,8 @@ export function normalizeInviteCode(raw: string) {
   return raw
     .replace(/[\s\p{Pd}]/gu, "")
     .toLowerCase()
-    .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+    .replace(
+      /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/,
+      "$1-$2-$3-$4-$5",
+    );
 }
