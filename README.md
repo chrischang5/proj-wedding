@@ -56,4 +56,7 @@ uv run ruff check
 cd frontend
 npm run lint
 npm run build
+npm run test:e2e
 ```
+
+`test:e2e` builds the site and starts Django on a fresh test database loaded from `backend/invitation/fixtures/e2e.json`. The first run needs `npx playwright install chromium`.
