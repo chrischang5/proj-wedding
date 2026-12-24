@@ -10,7 +10,7 @@ from pydantic import AfterValidator
 
 from .models import Guest, Invitation, RSVPStatus
 
-router = Router()
+router = Router(tags=["Invitation"])
 
 
 def check_email(value: str) -> str:
