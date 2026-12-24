@@ -170,7 +170,7 @@ class InvitationApiTests(TestCase):
             return invitation
 
         with mock.patch(
-            "guests.api.get_object_or_404", side_effect=load_then_admin_edits
+            "invitation.api.get_object_or_404", side_effect=load_then_admin_edits
         ):
             response = self.client.put(
                 self.url(self.invitation.invite_code),
@@ -342,7 +342,7 @@ class GuestApiTests(TestCase):
             return guest
 
         with mock.patch(
-            "guests.api.get_object_or_404", side_effect=load_then_admin_edits
+            "invitation.api.get_object_or_404", side_effect=load_then_admin_edits
         ):
             response = self.put(
                 self.smiths.invite_code,

@@ -1,6 +1,6 @@
 from django.db import models
 
-from guests.models import Invitation
+from invitation.models import Invitation
 
 
 class RegistryItem(models.Model):

@@ -45,7 +45,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "guests.apps.GuestsConfig",
+    "invitation.apps.GuestsConfig",
     "registry.apps.RegistryConfig",
 ]
 

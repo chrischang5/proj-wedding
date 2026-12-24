@@ -3,7 +3,7 @@ import uuid
 from ninja import ModelSchema, Router
 from ninja.security import HttpBearer
 
-from guests.models import Invitation
+from invitation.models import Invitation
 
 from .models import RegistryItem
 
