@@ -55,12 +55,12 @@ class InvitationOut(ModelSchema):
         fields = ["name", "email"]
 
 
-@router.get("/invitation/{uuid:invite_code}", response=InvitationOut)
+@router.get("/{uuid:invite_code}", response=InvitationOut)
 def invitation(request, invite_code: uuid.UUID):
     return get_object_or_404(Invitation, invite_code=invite_code)
 
 
-@router.put("/invitation/{uuid:invite_code}", response=InvitationOut)
+@router.put("/{uuid:invite_code}", response=InvitationOut)
 def update_invitation(request, invite_code: uuid.UUID, payload: InvitationIn):
     invitation = get_object_or_404(Invitation, invite_code=invite_code)
     data = payload.dict()
@@ -70,7 +70,7 @@ def update_invitation(request, invite_code: uuid.UUID, payload: InvitationIn):
     return invitation
 
 
-@router.put("/invitation/{uuid:invite_code}/guest/{int:guest_id}", response=GuestOut)
+@router.put("/{uuid:invite_code}/guest/{int:guest_id}", response=GuestOut)
 def update_guest(request, invite_code: uuid.UUID, guest_id: int, payload: GuestIn):
     guest = get_object_or_404(Guest, id=guest_id, invitation__invite_code=invite_code)
     data = payload.dict()
