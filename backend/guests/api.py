@@ -70,7 +70,7 @@ def update_invitation(request, invite_code: uuid.UUID, payload: InvitationIn):
     return invitation
 
 
-@router.put("/invitation/{uuid:invite_code}/guest/{guest_id}", response=GuestOut)
+@router.put("/invitation/{uuid:invite_code}/guest/{int:guest_id}", response=GuestOut)
 def update_guest(request, invite_code: uuid.UUID, guest_id: int, payload: GuestIn):
     guest = get_object_or_404(Guest, id=guest_id, invitation__invite_code=invite_code)
     data = payload.dict()
