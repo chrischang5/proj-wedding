@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { Invitation } from "@/lib/api";
 import { Card } from "./card";
 import { InvitationForm } from "./invitation-form";
@@ -19,6 +19,11 @@ export function InvitationView({
   const [rsvp, setRsvp] = useState(() => savedRsvp(invitation));
   const [step, setStep] = useState<Step>(rsvp ? "overview" : "form");
   const [moved, setMoved] = useState(false);
+
+  useLayoutEffect(() => {
+    return () =>
+      setStep((current) => (current === "saved" ? "overview" : current));
+  }, []);
 
   function goTo(next: Step) {
     setStep(next);
