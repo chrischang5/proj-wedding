@@ -115,3 +115,152 @@ class RegistryItemsApiTests(TestCase):
                 response = self.client.get(self.url, headers=headers)
 
                 self.assertEqual(response.status_code, 401)
+
+
+class ClaimItemApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.invitation = Invitation.objects.create(name="The Smiths")
+        cls.other_invitation = Invitation.objects.create(name="The Joneses")
+        cls.item = RegistryItem.objects.create(
+            name="Toaster", price_cad=Decimal("49.99")
+        )
+
+    def claim(self, item_id, invitation):
+        return self.client.put(
+            f"/api/registry/items/{item_id}/claim",
+            headers={"Authorization": f"Bearer {invitation.invite_code}"},
+        )
+
+    def test_claim_an_unclaimed_item(self):
+        response = self.claim(self.item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 204)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.claimed_invitation, self.invitation)
+
+    def test_claiming_your_own_item_again_succeeds(self):
+        self.claim(self.item.id, self.invitation)
+
+        response = self.claim(self.item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 204)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.claimed_invitation, self.invitation)
+
+    def test_claiming_an_item_someone_else_claimed_returns_409(self):
+        self.claim(self.item.id, self.other_invitation)
+
+        response = self.claim(self.item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json(), {"message": "This item has already been claimed"}
+        )
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.claimed_invitation, self.other_invitation)
+
+    def test_claiming_an_item_that_does_not_exist_returns_404(self):
+        for item_id in [self.item.id + 1, "abc"]:
+            with self.subTest(item_id=item_id):
+                response = self.claim(item_id, self.invitation)
+
+                self.assertEqual(response.status_code, 404)
+
+    def test_claim_without_a_valid_invite_code_returns_401(self):
+        for headers in [
+            {},
+            {"Authorization": "Bearer ABCD2345"},
+            {"Authorization": f"Bearer {uuid.uuid4()}"},
+        ]:
+            with self.subTest(headers=headers):
+                response = self.client.put(
+                    f"/api/registry/items/{self.item.id}/claim", headers=headers
+                )
+
+                self.assertEqual(response.status_code, 401)
+                self.item.refresh_from_db()
+                self.assertIsNone(self.item.claimed_invitation)
+
+
+class UnclaimItemApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.invitation = Invitation.objects.create(name="The Smiths")
+        cls.other_invitation = Invitation.objects.create(name="The Joneses")
+        cls.item = RegistryItem.objects.create(
+            name="Toaster",
+            price_cad=Decimal("49.99"),
+            claimed_invitation=cls.invitation,
+        )
+
+    def unclaim(self, item_id, invitation):
+        return self.client.delete(
+            f"/api/registry/items/{item_id}/claim",
+            headers={"Authorization": f"Bearer {invitation.invite_code}"},
+        )
+
+    def test_unclaim_your_own_item(self):
+        response = self.unclaim(self.item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 204)
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.claimed_invitation)
+
+    def test_unclaiming_one_item_leaves_your_other_items_claimed(self):
+        other_item = RegistryItem.objects.create(
+            name="Kettle",
+            price_cad=Decimal("29.99"),
+            claimed_invitation=self.invitation,
+        )
+
+        response = self.unclaim(self.item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 204)
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.claimed_invitation)
+        other_item.refresh_from_db()
+        self.assertEqual(other_item.claimed_invitation, self.invitation)
+
+    def test_unclaiming_an_item_nobody_claimed_succeeds(self):
+        unclaimed_item = RegistryItem.objects.create(
+            name="Kettle", price_cad=Decimal("29.99")
+        )
+
+        response = self.unclaim(unclaimed_item.id, self.invitation)
+
+        self.assertEqual(response.status_code, 204)
+        unclaimed_item.refresh_from_db()
+        self.assertIsNone(unclaimed_item.claimed_invitation)
+
+    def test_unclaiming_an_item_someone_else_claimed_returns_403(self):
+        response = self.unclaim(self.item.id, self.other_invitation)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            response.json(), {"message": "This item was claimed by someone else"}
+        )
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.claimed_invitation, self.invitation)
+
+    def test_unclaiming_an_item_that_does_not_exist_returns_404(self):
+        for item_id in [self.item.id + 1, "abc"]:
+            with self.subTest(item_id=item_id):
+                response = self.unclaim(item_id, self.invitation)
+
+                self.assertEqual(response.status_code, 404)
+
+    def test_unclaim_without_a_valid_invite_code_returns_401(self):
+        for headers in [
+            {},
+            {"Authorization": "Bearer ABCD2345"},
+            {"Authorization": f"Bearer {uuid.uuid4()}"},
+        ]:
+            with self.subTest(headers=headers):
+                response = self.client.delete(
+                    f"/api/registry/items/{self.item.id}/claim", headers=headers
+                )
+
+                self.assertEqual(response.status_code, 401)
+                self.item.refresh_from_db()
+                self.assertEqual(self.item.claimed_invitation, self.invitation)
