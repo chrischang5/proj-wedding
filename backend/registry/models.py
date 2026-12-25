@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models.functions import Lower
 
 from invitation.models import Invitation
 
@@ -24,6 +25,7 @@ class RegistryItem(models.Model):
     )
 
     class Meta:
+        ordering = [Lower("name"), "id"]
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price_cad__gte=0),
