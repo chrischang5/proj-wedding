@@ -54,7 +54,7 @@ def claim_item(request, item_id: int):
     if not claimed:
         item = get_object_or_404(RegistryItem, id=item_id)
         if item.claimed_invitation_id != request.auth.id:
-            raise Status(409, {"message": "This item has already been claimed"})
+            return Status(409, {"message": "This item has already been claimed"})
     return Status(204, None)
 
 
