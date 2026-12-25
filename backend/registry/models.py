@@ -6,13 +6,6 @@ from invitation.models import Invitation
 class RegistryItem(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True)
-    claimed_invitation = models.ForeignKey(
-        null=True,
-        blank=True,
-        to=Invitation,
-        on_delete=models.PROTECT,
-        related_name="claimed_items",
-    )
 
     price_cad = models.DecimalField(max_digits=10, decimal_places=2)
 
@@ -21,6 +14,14 @@ class RegistryItem(models.Model):
         max_length=2000,
     )
     image_url = models.URLField(blank=True, max_length=2000)
+
+    claimed_invitation = models.ForeignKey(
+        null=True,
+        blank=True,
+        to=Invitation,
+        on_delete=models.PROTECT,
+        related_name="claimed_items",
+    )
 
     class Meta:
         constraints = [
