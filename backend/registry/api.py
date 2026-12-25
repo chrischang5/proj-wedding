@@ -60,7 +60,7 @@ def claim_item(request, item_id: int):
 @router.delete("/items/{int:item_id}/claim", response={204: None, 403: Message})
 def unclaim_item(request, item_id: int):
     item = get_object_or_404(RegistryItem, id=item_id)
-    if item.claimed_invitation_id != request.auth.id:
+    if item.claimed_invitation_id not in (None, request.auth.id):
         return Status(403, {"message": "This item was claimed by someone else"})
     RegistryItem.objects.filter(id=item_id, claimed_invitation=request.auth).update(
         claimed_invitation=None
