@@ -105,6 +105,28 @@ class RegistryItemsApiTests(TestCase):
         self.assertIs(item["claimed"], True)
         self.assertNotIn("claimed_invitation", item)
 
+    def test_get_items_sorts_by_name_ignoring_case_then_by_id(self):
+        apron = RegistryItem.objects.create(name="apron", price_cad=Decimal("20.00"))
+        oven = RegistryItem.objects.create(
+            name="Dutch oven", price_cad=Decimal("90.00")
+        )
+        blender = RegistryItem.objects.create(
+            name="Blender", price_cad=Decimal("60.00")
+        )
+        second_toaster = RegistryItem.objects.create(
+            name="Toaster", price_cad=Decimal("39.99")
+        )
+
+        response = self.client.get(
+            self.url,
+            headers={"Authorization": f"Bearer {self.invitation.invite_code}"},
+        )
+
+        self.assertEqual(
+            [item["id"] for item in response.json()],
+            [apron.id, blender.id, oven.id, self.item.id, second_toaster.id],
+        )
+
     def test_get_items_without_a_valid_invite_code_returns_401(self):
         for headers in [
             {},
