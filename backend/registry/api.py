@@ -41,3 +41,18 @@ class RegistryItemOut(ModelSchema):
 @router.get("/items", response=list[RegistryItemOut])
 def get_items(request):
     return RegistryItem.objects.all()
+
+
+@router.put(
+    "/items/{int:item_id}/claim",
+    response={204: None, 409: Message},
+)
+def claim_item(request, item_id: int):
+    claimed = RegistryItem.objects.filter(
+        id=item_id, claimed_invitation__isnull=True
+    ).update(claimed_invitation=request.auth)
+    if not claimed:
+        item = get_object_or_404(RegistryItem, id=item_id)
+        if item.claimed_invitation_id != request.auth.id:
+            raise Status(409, {"message": "This item has already been claimed"})
+    return Status(204, None)
