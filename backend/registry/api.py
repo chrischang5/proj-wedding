@@ -1,8 +1,7 @@
 import uuid
 
 from django.shortcuts import get_object_or_404
-
-from ninja import ModelSchema, Router, Status, Schema
+from ninja import ModelSchema, Router, Schema, Status
 from ninja.security import HttpBearer
 
 from invitation.models import Invitation
