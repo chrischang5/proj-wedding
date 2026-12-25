@@ -88,6 +88,7 @@ class RegistryItemsApiTests(TestCase):
                     "product_url": "",
                     "image_url": "",
                     "claimed": False,
+                    "claimed_by_me": False,
                 }
             ],
         )
@@ -103,7 +104,21 @@ class RegistryItemsApiTests(TestCase):
 
         [item] = response.json()
         self.assertIs(item["claimed"], True)
+        self.assertIs(item["claimed_by_me"], True)
         self.assertNotIn("claimed_invitation", item)
+
+    def test_get_items_shows_an_item_someone_else_claimed_as_not_mine(self):
+        self.item.claimed_invitation = Invitation.objects.create(name="The Joneses")
+        self.item.save()
+
+        response = self.client.get(
+            self.url,
+            headers={"Authorization": f"Bearer {self.invitation.invite_code}"},
+        )
+
+        [item] = response.json()
+        self.assertIs(item["claimed"], True)
+        self.assertIs(item["claimed_by_me"], False)
 
     def test_get_items_sorts_by_name_ignoring_case_then_by_id(self):
         apron = RegistryItem.objects.create(name="apron", price_cad=Decimal("20.00"))
