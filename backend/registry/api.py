@@ -22,6 +22,10 @@ class AuthBearer(HttpBearer):
 router = Router(auth=AuthBearer(), tags=["Registry"])
 
 
+class Message(Schema):
+    message: str
+
+
 class RegistryItemOut(ModelSchema):
     claimed: bool
 
