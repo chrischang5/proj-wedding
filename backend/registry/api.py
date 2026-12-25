@@ -1,13 +1,13 @@
 import uuid
 
-from ninja import ModelSchema, Router
+from django.shortcuts import get_object_or_404
+
+from ninja import ModelSchema, Router, Status, Schema
 from ninja.security import HttpBearer
 
 from invitation.models import Invitation
 
 from .models import RegistryItem
-
-router = Router(tags=["Registry"])
 
 
 class AuthBearer(HttpBearer):
@@ -17,6 +17,9 @@ class AuthBearer(HttpBearer):
         except ValueError:
             return None
         return Invitation.objects.filter(invite_code=invite_code).first()
+
+
+router = Router(auth=AuthBearer(), tags=["Registry"])
 
 
 class RegistryItemOut(ModelSchema):
@@ -31,6 +34,6 @@ class RegistryItemOut(ModelSchema):
         return obj.claimed_invitation_id is not None
 
 
-@router.get("/items", auth=AuthBearer(), response=list[RegistryItemOut])
+@router.get("/items", response=list[RegistryItemOut])
 def get_items(request):
     return RegistryItem.objects.all()
