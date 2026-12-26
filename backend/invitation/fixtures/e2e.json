@@ -13,5 +13,15 @@
     "model": "guests.guest",
     "pk": 2,
     "fields": { "first_name": "Charles", "last_name": "Bingley", "invitation": 1 }
+  },
+  {
+    "model": "registry.registryitem",
+    "pk": 1,
+    "fields": { "name": "Toaster", "price_cad": "49.99", "product_url": "https://example.com/toaster" }
+  },
+  {
+    "model": "registry.registryitem",
+    "pk": 2,
+    "fields": { "name": "Tea kettle", "price_cad": "89.00" }
   }
 ]
