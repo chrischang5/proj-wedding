@@ -9,7 +9,7 @@ async function enterCode(page: Page) {
 
 test("a correct invite code opens the invitation", async ({ page }) => {
   await enterCode(page);
-  await page.getByRole("button", { name: "Open invitation" }).click();
+  await page.getByRole("button", { name: "RSVP", exact: true }).click();
 
   await expect(page).toHaveURL(`/invite/${CODE}`);
   await expect(
@@ -23,7 +23,7 @@ test("opening an invitation offline asks to try again", async ({
 }) => {
   await enterCode(page);
   await context.setOffline(true);
-  await page.getByRole("button", { name: "Open invitation" }).click();
+  await page.getByRole("button", { name: "RSVP", exact: true }).click();
 
   await expect(
     page.getByText("We couldn’t check your code just now. Please try again."),
