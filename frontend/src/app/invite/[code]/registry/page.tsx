@@ -46,7 +46,7 @@ async function Gifts({ code }: { code: string }) {
       </p>
     );
   }
-  return <Registry items={items} />;
+  return <Registry code={code} items={items} />;
 }
 
 function RegistrySkeleton() {

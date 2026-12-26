@@ -39,7 +39,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(
-  method: "GET" | "PUT",
+  method: "GET" | "PUT" | "DELETE",
   path: string,
   { body, token }: { body?: unknown; token?: string } = {},
 ): Promise<T> {
@@ -61,6 +61,7 @@ async function request<T>(
       `${method} ${path} failed with status ${response.status}`,
     );
   }
+  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
@@ -90,6 +91,18 @@ export function updateGuest(
 
 export function getRegistryItems(inviteCode: string) {
   return request<RegistryItem[]>("GET", "/api/registry/items", {
+    token: inviteCode,
+  });
+}
+
+export function claimRegistryItem(inviteCode: string, itemId: number) {
+  return request<void>("PUT", `/api/registry/items/${itemId}/claim`, {
+    token: inviteCode,
+  });
+}
+
+export function unclaimRegistryItem(inviteCode: string, itemId: number) {
+  return request<void>("DELETE", `/api/registry/items/${itemId}/claim`, {
     token: inviteCode,
   });
 }
