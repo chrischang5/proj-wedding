@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ApiError, getRegistryItems } from "@/lib/api";
 import { normalizeInviteCode } from "@/lib/invite-code";
+import { InviteNav } from "../invite-nav";
 import { Registry } from "./registry";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function RegistryPage({
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-10">
       <div className="flex w-full max-w-xl flex-col items-center gap-4">
+        <InviteNav params={params} path="" label="Your RSVP" />
         <section className="w-full rounded-2xl bg-paper px-6 py-10 shadow-sm ring-1 ring-fern/40 sm:px-10">
           <h1 className="font-serif text-4xl font-medium">Gift registry</h1>
           <p className="mt-3 text-pretty text-moss">
