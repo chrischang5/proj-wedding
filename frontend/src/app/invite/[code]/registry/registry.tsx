@@ -375,7 +375,8 @@ function Thumbnail({
   item: RegistryItem;
   className: string;
 }) {
-  if (!item.image_url) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  if (!item.image_url || failedUrl === item.image_url) {
     return (
       <span
         aria-hidden="true"
@@ -393,6 +394,12 @@ function Thumbnail({
       height={640}
       loading="lazy"
       referrerPolicy="no-referrer"
+      ref={(image) => {
+        if (image?.complete) {
+          image.decode().catch(() => setFailedUrl(item.image_url));
+        }
+      }}
+      onError={() => setFailedUrl(item.image_url)}
       className={`${className} bg-mint object-cover`}
     />
   );
