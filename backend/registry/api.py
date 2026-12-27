@@ -27,6 +27,7 @@ class Message(Schema):
 
 class RegistryItemOut(ModelSchema):
     claimed: bool
+    claimed_by_me: bool
 
     class Meta:
         model = RegistryItem
@@ -35,6 +36,10 @@ class RegistryItemOut(ModelSchema):
     @staticmethod
     def resolve_claimed(obj):
         return obj.claimed_invitation_id is not None
+
+    @staticmethod
+    def resolve_claimed_by_me(obj, context):
+        return obj.claimed_invitation_id == context["request"].auth.id
 
 
 @router.get("/items", response=list[RegistryItemOut])

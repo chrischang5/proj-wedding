@@ -10,7 +10,11 @@ import {
   type FormEvent,
 } from "react";
 import { normalizeInviteCode } from "@/lib/invite-code";
-import { openInvitation, type OpenInvitationError } from "./actions";
+import {
+  openInvitation,
+  openRegistry,
+  type OpenInvitationError,
+} from "./actions";
 
 const MESSAGES: Record<OpenInvitationError | "empty", string> = {
   empty: "Please enter your invite code.",
@@ -24,6 +28,7 @@ export function InviteEnvelope() {
   const [attempt, setAttempt] = useState(0);
   const [shaking, setShaking] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [opening, setOpening] = useState<"rsvp" | "registry">("rsvp");
   const [open, setOpen] = useState(false);
   const envelope = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -57,8 +62,15 @@ export function InviteEnvelope() {
       return;
     }
 
+    const { submitter } = event.nativeEvent as SubmitEvent;
+    const page =
+      submitter instanceof HTMLButtonElement && submitter.value === "registry"
+        ? "registry"
+        : "rsvp";
+    setOpening(page);
     startTransition(async () => {
-      const { error } = await openInvitation(code).catch((thrown: unknown) => {
+      const openPage = page === "registry" ? openRegistry : openInvitation;
+      const { error } = await openPage(code).catch((thrown: unknown) => {
         unstable_rethrow(thrown);
         return { error: "unavailable" } as const;
       });
@@ -146,13 +158,23 @@ export function InviteEnvelope() {
             </span>
           </p>
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="w-full rounded-full bg-sage px-6 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss active:translate-y-px disabled:opacity-60"
-          >
-            {pending ? "Opening…" : "Open invitation"}
-          </button>
+          <div className="flex w-full gap-3">
+            <button
+              type="submit"
+              disabled={pending}
+              className="flex-1 rounded-full bg-sage px-4 py-3 font-medium transition-colors hover:bg-fern focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss active:translate-y-px disabled:opacity-60"
+            >
+              {pending && opening === "rsvp" ? "Opening…" : "RSVP"}
+            </button>
+            <button
+              type="submit"
+              value="registry"
+              disabled={pending}
+              className="flex-1 rounded-full border border-fern px-4 py-3 font-medium transition-colors hover:bg-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss active:translate-y-px disabled:opacity-60"
+            >
+              {pending && opening === "registry" ? "Opening…" : "Gift registry"}
+            </button>
+          </div>
         </form>
       </div>
 

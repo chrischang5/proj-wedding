@@ -18,6 +18,17 @@ export type Invitation = {
   guests: Guest[];
 };
 
+export type RegistryItem = {
+  id: number;
+  name: string;
+  description: string;
+  price_cad: string;
+  product_url: string;
+  image_url: string;
+  claimed: boolean;
+  claimed_by_me: boolean;
+};
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -28,13 +39,18 @@ export class ApiError extends Error {
 }
 
 async function request<T>(
-  method: "GET" | "PUT",
+  method: "GET" | "PUT" | "DELETE",
   path: string,
-  body?: unknown,
+  { body, token }: { body?: unknown; token?: string } = {},
 ): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token !== undefined)
+    headers.Authorization = `Bearer ${encodeURIComponent(token)}`;
+
   const response = await fetch(`${API_URL}${path}`, {
     method,
-    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
@@ -45,6 +61,7 @@ async function request<T>(
       `${method} ${path} failed with status ${response.status}`,
     );
   }
+  if (response.status === 204) return undefined as T;
   return response.json();
 }
 
@@ -57,7 +74,7 @@ export function getInvitation(inviteCode: string) {
 }
 
 export function updateInvitation(inviteCode: string, data: { email: string }) {
-  return request<Invitation>("PUT", invitationPath(inviteCode), data);
+  return request<Invitation>("PUT", invitationPath(inviteCode), { body: data });
 }
 
 export function updateGuest(
@@ -68,6 +85,24 @@ export function updateGuest(
   return request<Guest>(
     "PUT",
     `${invitationPath(inviteCode)}/guest/${guestId}`,
-    data,
+    { body: data },
   );
+}
+
+export function getRegistryItems(inviteCode: string) {
+  return request<RegistryItem[]>("GET", "/api/registry/items", {
+    token: inviteCode,
+  });
+}
+
+export function claimRegistryItem(inviteCode: string, itemId: number) {
+  return request<void>("PUT", `/api/registry/items/${itemId}/claim`, {
+    token: inviteCode,
+  });
+}
+
+export function unclaimRegistryItem(inviteCode: string, itemId: number) {
+  return request<void>("DELETE", `/api/registry/items/${itemId}/claim`, {
+    token: inviteCode,
+  });
 }
