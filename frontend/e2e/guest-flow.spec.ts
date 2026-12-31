@@ -17,6 +17,16 @@ test("a correct invite code opens the invitation", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the Our Story link scrolls to the timeline", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Our Story" }).click();
+
+  await expect(page).toHaveURL("/#story");
+  await expect(
+    page.getByRole("heading", { name: "Our story" }),
+  ).toBeInViewport();
+});
+
 test("opening an invitation offline asks to try again", async ({
   page,
   context,
