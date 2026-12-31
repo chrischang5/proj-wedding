@@ -9,7 +9,7 @@ export function OurStory() {
     >
       <div className="mx-auto max-w-4xl">
         <h2 className="min-w-0 font-serif text-5xl font-medium wrap-break-word sm:text-6xl">
-          Our story
+          Our Story
         </h2>
 
         <ol className="mt-14 sm:mt-20">
