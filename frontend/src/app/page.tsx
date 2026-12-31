@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { InviteEnvelope } from "./invite/invite-envelope";
 import photo from "./proposal-garden.jpg";
+import { OurStory } from "./story/our-story";
 
 const parisienne = Parisienne({ subsets: ["latin"], weight: "400" });
 
@@ -78,6 +79,8 @@ export default function Home() {
       >
         <InviteEnvelope />
       </section>
+
+      <OurStory />
     </main>
   );
 }
