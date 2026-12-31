@@ -52,9 +52,13 @@ export default function Home() {
                   RSVP
                 </Link>
               </li>
-              <li className="leading-tight">
-                Our Story{" "}
-                <span className="block text-sm text-paper/75">coming soon</span>
+              <li>
+                <Link
+                  href="#story"
+                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-5 font-medium text-paper ring-1 ring-paper/70 transition-colors hover:bg-paper/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper active:translate-y-px sm:min-h-12 sm:px-7"
+                >
+                  Our Story
+                </Link>
               </li>
               <li>
                 <Link
